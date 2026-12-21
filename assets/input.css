@@ -510,6 +510,105 @@ html[data-theme="light"] .surge-hero-float {
   }
 }
 
+/*
+ * ESP / Bounding-box HUD frame around the single transparent hero character PNG
+ * (Electric blue neon outline + floating name tag + emerald green vertical health bar)
+ */
+.surge-esp-wrap {
+  padding-right: 16px;
+  padding-top: 26px;
+}
+
+.surge-esp-label {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translateX(calc(-50% - 8px));
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: #f8fafc;
+  text-shadow:
+    0 0 12px color-mix(in srgb, var(--surge-glow) 85%, transparent),
+    0 2px 6px rgba(0, 0, 0, 0.9);
+  white-space: nowrap;
+  z-index: 3;
+}
+
+html[data-theme="light"] .surge-esp-label {
+  color: #0f172a;
+  text-shadow: 0 1px 10px rgba(37, 99, 235, 0.25);
+}
+
+.surge-esp-box {
+  border: 2px solid color-mix(in srgb, var(--surge-glow) 95%, var(--surge-accent));
+  border-radius: 6px;
+  background: transparent;
+  box-shadow:
+    0 0 14px color-mix(in srgb, var(--surge-glow) 65%, transparent),
+    0 0 38px -6px color-mix(in srgb, var(--surge-accent) 65%, transparent),
+    inset 0 0 14px -4px color-mix(in srgb, var(--surge-glow) 40%, transparent);
+  -webkit-mask-image: linear-gradient(180deg, #000 0%, #000 76%, rgba(0, 0, 0, 0.35) 92%, transparent 100%);
+  mask-image: linear-gradient(180deg, #000 0%, #000 76%, rgba(0, 0, 0, 0.35) 92%, transparent 100%);
+}
+
+html[data-theme="light"] .surge-esp-box {
+  border-color: #2563eb;
+  box-shadow:
+    0 0 16px rgba(37, 99, 235, 0.32),
+    inset 0 0 12px -4px rgba(59, 130, 246, 0.2);
+}
+
+.surge-esp-img {
+  position: relative;
+  z-index: 2;
+  filter: drop-shadow(0 10px 22px rgba(0, 0, 0, 0.6));
+}
+
+.surge-esp-hp {
+  position: absolute;
+  top: 26px;
+  right: 0;
+  bottom: 0;
+  width: 4px;
+  border-radius: 9999px;
+  background: rgba(15, 23, 42, 0.55);
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(180deg, #000 0%, #000 76%, rgba(0, 0, 0, 0.35) 92%, transparent 100%);
+  mask-image: linear-gradient(180deg, #000 0%, #000 76%, rgba(0, 0, 0, 0.35) 92%, transparent 100%);
+}
+
+.surge-esp-hp-fill {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 9999px;
+  background: linear-gradient(180deg, #4ade80 0%, #22c55e 65%, #16a34a 100%);
+  box-shadow:
+    0 0 12px rgba(34, 197, 94, 0.85),
+    0 0 24px rgba(34, 197, 94, 0.5);
+  transform-origin: bottom;
+  animation: surge-hp-breathe 4.2s ease-in-out infinite;
+}
+
+@keyframes surge-hp-breathe {
+  0%, 100% {
+    transform: scaleY(0.96);
+    opacity: 0.95;
+  }
+  50% {
+    transform: scaleY(1);
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .surge-esp-hp-fill {
+    animation: none;
+  }
+}
+
 /* Footer top neon horizon line */
 .surge-footer {
   position: relative;
