@@ -3,8 +3,8 @@
   "description": "Dark obsidian gaming theme with electric blue neon lighting, frosted glass UI, instant search, and automated license delivery styling for surge.uno.",
   "author": "surge.uno",
   "tags": ["gaming", "dark", "neon", "blue", "software", "licenses"],
-  "version": "1.0.3",
-  "changelog": "Added 5-language flag selector (EN, ES, RU, FR, PT) with browser auto-detection and a dark/light mode toggle in the navbar.",
+  "version": "1.0.8",
+  "changelog": "Added toggleable neon blue ESP / bounding-box HUD frame with name label and vertical green health bar around the hero image.",
   "status": "published",
   "extends": "starter@1.5.7",
   "settings": [
@@ -106,6 +106,20 @@
       "group": "Home page"
     },
     {
+      "id": "show_hero_esp_frame",
+      "type": "boolean",
+      "label": "Show ESP / wallhack box around hero image",
+      "group": "Home page",
+      "default": true
+    },
+    {
+      "id": "hero_esp_label",
+      "type": "text",
+      "label": "ESP box name label",
+      "group": "Home page",
+      "default": "surge.uno"
+    },
+    {
       "id": "show_customer_count",
       "type": "boolean",
       "label": "Show the customer count",
@@ -124,7 +138,7 @@
       "type": "text",
       "label": "Product card status pill",
       "group": "Home page",
-      "default": "INSTANT"
+      "default": ""
     },
     {
       "id": "show_how_it_works",
