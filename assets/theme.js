@@ -50,6 +50,7 @@
       add_to_cart: "Add to Cart",
       select_plan: "Select Plan / Variant",
       description_heading: "Description",
+      quantity_label: "Quantity",
       how_eyebrow: "Fast & Automated",
       how_heading: "How it works",
       step1_title: "Pick your product",
@@ -118,6 +119,7 @@
       add_to_cart: "Añadir al carrito",
       select_plan: "Elige un plan / variante",
       description_heading: "Descripción",
+      quantity_label: "Cantidad",
       how_eyebrow: "Rápido y automático",
       how_heading: "Cómo funciona",
       step1_title: "Elige tu producto",
@@ -186,6 +188,7 @@
       add_to_cart: "В корзину",
       select_plan: "Выберите тариф / вариант",
       description_heading: "Описание",
+      quantity_label: "Количество",
       how_eyebrow: "Быстро и автоматически",
       how_heading: "Как это работает",
       step1_title: "Выберите товар",
@@ -254,6 +257,7 @@
       add_to_cart: "Ajouter au panier",
       select_plan: "Choisir une offre",
       description_heading: "Description",
+      quantity_label: "Quantité",
       how_eyebrow: "Rapide & Automatisé",
       how_heading: "Comment ça marche",
       step1_title: "Choisissez un produit",
@@ -322,6 +326,7 @@
       add_to_cart: "Adicionar ao carrinho",
       select_plan: "Escolha um plano / variante",
       description_heading: "Descrição",
+      quantity_label: "Quantidade",
       how_eyebrow: "Rápido e automático",
       how_heading: "Como funciona",
       step1_title: "Escolha seu produto",
@@ -599,6 +604,44 @@
           }
         }
       });
+    }
+
+    // Quantity stepper synced to Novinzo's native [data-quantity-for] radio inputs
+    var stepper = productPanel.querySelector("[data-qty-stepper]");
+    if (stepper) {
+      var decBtn = stepper.querySelector("[data-qty-dec]");
+      var incBtn = stepper.querySelector("[data-qty-inc]");
+      var qtyVal = stepper.querySelector("[data-qty-value]");
+      var backing = productPanel.querySelector("[data-quantity-backing]");
+      var chosenQty = productPanel.querySelector("[data-chosen-quantity]");
+      var MIN_QTY = 1;
+      var MAX_QTY = 20;
+      var currentQty = 1;
+
+      var setQty = function (next) {
+        currentQty = Math.max(MIN_QTY, Math.min(MAX_QTY, next));
+        if (qtyVal) qtyVal.textContent = String(currentQty);
+        if (decBtn) decBtn.disabled = currentQty <= MIN_QTY;
+        if (incBtn) incBtn.disabled = currentQty >= MAX_QTY;
+        if (chosenQty) chosenQty.textContent = currentQty > 1 ? "×" + currentQty : "";
+        if (backing) {
+          backing.querySelectorAll('[data-quantity-for] input[type="radio"][value="' + currentQty + '"]').forEach(function (radio) {
+            radio.checked = true;
+          });
+        }
+      };
+
+      setQty(1);
+      if (decBtn) {
+        decBtn.addEventListener("click", function () {
+          setQty(currentQty - 1);
+        });
+      }
+      if (incBtn) {
+        incBtn.addEventListener("click", function () {
+          setQty(currentQty + 1);
+        });
+      }
     }
   }
 })();
