@@ -1,28 +1,33 @@
 <!doctype html>
 {%- comment -%}
-  The html element is painted and light too: rubber-band scrolling shows the canvas past the
-  page, and a dark-mode browser would paint it dark.
-{%- endcomment %}
-<html lang="en" class="scheme-light bg-[#fafafa]">
+  Surge.uno dark obsidian + electric blue gaming shell for Novinzo's built-in
+  pages (checkout, login, orders, subscriptions, 404, error).
+  Uses external theme-init.js so dark/light choice carries over seamlessly.
+{%- endcomment -%}
+<html lang="en" data-theme="dark" style="--surge-accent: {{ settings.accent_color | default: '#3b82f6' }}; --surge-glow: {{ settings.glow_color | default: '#38bdf8' }}; --color-price: {{ settings.glow_color | default: '#7dd3fc' }};">
   <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script src="{{ 'theme-init.js' | asset_url }}"></script>
     <meta name="description" content="{{ store.name }}">
+    <meta name="theme-color" content="#070a12">
     <title>{{ store.name }}</title>
-    {%- comment -%}
-      The tab icon, as in layouts/default.liquid. Inline, not a snippet: this layout serves the
-      error and checkout pages, which render no snippet of their own.
-    {%- endcomment %}
     {%- if store.logoImageUrl %}
     <link rel="icon" href="{{ store.logoImageUrl | image_url: width: 64 }}">
     {%- else %}
     <link rel="icon" type="image/svg+xml" href="{{ 'store-icon.svg' | asset_url }}">
     {%- endif %}
+    <link rel="preload" href="{{ 'inter-latin.woff2' | asset_url }}" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="{{ 'theme.css' | asset_url }}">
     {{ content_for_head }}
   </head>
-  <body class="antialiased">
-    <main id="main-content" class="flex min-h-dvh w-full flex-col py-5 lg:py-8 px-5 lg:px-8" role="main">
+  <body class="surge-backdrop surge-nz-body min-h-dvh antialiased text-slate-100">
+    <div class="surge-stars" aria-hidden="true"></div>
+    <div class="pointer-events-none fixed inset-0 overflow-hidden z-0" aria-hidden="true">
+      <div class="surge-orb-primary -top-40 -left-32 w-[520px] h-[520px]"></div>
+      <div class="surge-orb-cyan top-10 -right-28 w-[460px] h-[460px]"></div>
+    </div>
+    <main id="main-content" class="relative z-10 flex min-h-dvh w-full flex-col py-6 lg:py-10 px-4 sm:px-6 lg:px-8" role="main">
       {{ content_for_layout }}
     </main>
     {{ content_for_scripts }}
