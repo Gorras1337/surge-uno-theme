@@ -1,43 +1,37 @@
 {% layout 'default' %}
 
-<div class="flex flex-col gap-10 lg:gap-16">
-  <section>
-    <h1 class="text-base lg:text-xl font-semibold">
-      {{ product.name }}
-      <span class="opacity-50" aria-hidden="true">&#x2198;</span>
-    </h1>
-  </section>
+<div class="mx-auto max-w-[1280px] px-4 sm:px-6 pt-8 pb-6 flex flex-col gap-8">
+  <nav aria-label="Breadcrumb" class="flex items-center gap-2 text-xs text-slate-400">
+    <a href="/" data-i18n="nav_home" class="hover:text-sky-200 transition-colors">Home</a>
+    <span aria-hidden="true" class="text-slate-600">/</span>
+    <a href="/#products" data-i18n="nav_products" class="hover:text-sky-200 transition-colors">Products</a>
+    <span aria-hidden="true" class="text-slate-600">/</span>
+    <span class="text-slate-200 font-medium truncate">{{ product.name }}</span>
+  </nav>
 
-  <section class="grid grid-cols-1 lg:grid-cols-2 gap-12 items-start">
-    {%- comment -%}
-      Image gallery: scroll-snap strip + arrow nav, driven by the
-      <nz-image-carousel> Lit component. Images are passed as a JSON
-      attribute; output escaping turns the quotes into HTML entities so the JSON
-      survives inside the double-quoted attribute, and the component decodes
-      and renders it.
-      The frame and first image are rendered here too, with the component's
-      classes, so the image is fetched before any script runs and the box has
-      its final size. The component reuses that `<img>` as slide one when it
-      upgrades.
-    {%- endcomment %}
-    {% if product.images.size > 0 %}
-      {% assign first_image = product.images.first %}
-      {% assign first_image_alt = first_image.altText | default: product.name %}
-      <nz-image-carousel images="{{ product.images | json }}" fallback-alt="{{ product.name }}">
-        <div class="relative p-3 rounded-3xl shadow-[0_10px_15px_-3px_rgb(0_0_0/0.1),0_4px_6px_-4px_rgb(0_0_0/0.1)] bg-[rgb(22_22_22/0.7)]">
-          <div class="flex snap-x snap-mandatory overflow-x-auto rounded-2xl [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-            {{ first_image.url | image_tag: alt: first_image_alt, class: 'snap-center shrink-0 w-full aspect-[4/3] object-cover rounded-2xl', widths: '600, 900, 1200, 1800', sizes: '(min-width: 1024px) 50vw, 100vw', width: 1200, height: 900 }}
+  <section class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
+    {%- comment -%} Product Image Gallery (preserves Novinzo <nz-image-carousel> SSR contract) {%- endcomment -%}
+    <div class="lg:col-span-6">
+      {% if product.images.size > 0 %}
+        {% assign first_image = product.images.first %}
+        {% assign first_image_alt = first_image.altText | default: product.name %}
+        <nz-image-carousel images="{{ product.images | json }}" fallback-alt="{{ product.name }}">
+          <div class="relative p-3 rounded-[24px] surge-panel">
+            <div class="flex snap-x snap-mandatory overflow-x-auto rounded-2xl [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+              {{ first_image.url | image_tag: alt: first_image_alt, class: 'snap-center shrink-0 w-full aspect-[4/3] object-cover rounded-2xl', widths: '600, 900, 1200, 1800', sizes: '(min-width: 1024px) 50vw, 100vw', width: 1200, height: 900 }}
+            </div>
           </div>
+        </nz-image-carousel>
+      {% else %}
+        <div class="rounded-[24px] surge-panel overflow-hidden aspect-[4/3]">
+          {% render 'product-placeholder' %}
         </div>
-      </nz-image-carousel>
-    {% else %}
-      <div class="rounded-3xl shadow-lg overflow-hidden aspect-4/3">
-        {% render 'product-placeholder' %}
-      </div>
-    {% endif %}
+      {% endif %}
+    </div>
 
+    {%- comment -%} Purchase & Variant Selection Panel (preserves all Novinzo data-* hooks) {%- endcomment -%}
     <div
-      class="rounded-3xl shadow-lg bg-card/70 p-6 lg:p-8 flex flex-col gap-12"
+      class="lg:col-span-6 surge-holo-card rounded-[24px] p-6 sm:p-8 flex flex-col gap-7"
       data-product-actions
       data-product-id="{{ product.id }}"
       data-product-name="{{ product.name }}"
@@ -45,37 +39,38 @@
       data-image-url="{{ product.images.first.url }}"
     >
       <div>
-        {%- comment -%} The page's h1 already names the product; this repeats it beside the price. {%- endcomment %}
-        <p class="text-base lg:text-2xl font-semibold">{{ product.name }}</p>
+        <div class="flex flex-wrap items-center gap-2 mb-3">
+          {% render 'product-badge', product: product, fallback_label: 'Digital Product', settings: settings %}
+          {% if settings.status_badge_text != blank %}
+            <span class="surge-pill-online inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.08em]">
+              <span class="size-1.5 rounded-full surge-dot-live" aria-hidden="true"></span>
+              {{ settings.status_badge_text }}
+            </span>
+          {% endif %}
+        </div>
+        <h1 class="text-2xl sm:text-3xl font-bold text-white tracking-tight">{{ product.name }}</h1>
         {% if product.lowestVariantPrice %}
-          <p class="text-xs lg:text-sm text-white/50 mt-1">
-            Starting from
-            <span class="text-price text-base lg:text-lg font-semibold font-mono">
+          <p class="text-xs sm:text-sm text-slate-400 mt-2">
+            <span data-live-variant-label data-i18n="starting_from">Starting from</span>
+            <span data-live-variant-price class="text-price surge-glow-text text-xl font-bold font-mono ml-1">
               {{- product.lowestVariantPrice | money -}}
             </span>
           </p>
         {% endif %}
       </div>
 
-      {%- comment -%}
-        A product with options (Size, Colour…) offers one dropdown per option.
-        The variant chips below stay in the page, hidden, as the selection the
-        cart reads: the storefront script checks the chip whose
-        `data-variant-options-key` matches the chosen values. The first
-        variant's values start selected, as its chip does.
-      {%- endcomment -%}
       {% if product.options.size > 0 %}
         {% assign first_variant = product.variants.first %}
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
           {% for option in product.options %}
             {% assign option_index = forloop.index0 %}
-            <div class="flex flex-col gap-3">
-              <label for="option-{{ product.id }}-{{ option_index }}" class="text-sm font-medium text-white">{{ option.name }}</label>
+            <div class="flex flex-col gap-2">
+              <label for="option-{{ product.id }}-{{ option_index }}" class="text-xs font-semibold uppercase tracking-[0.1em] text-slate-300">{{ option.name }}</label>
               <div class="relative">
                 <select
                   id="option-{{ product.id }}-{{ option_index }}"
                   data-option-name="{{ option.name }}"
-                  class="w-full cursor-pointer appearance-none scheme-dark rounded-2xl ring-3 ring-white/0 bg-black/20 py-3 pl-5 pr-12 text-sm font-medium text-white/90 transition-all duration-200 hover:ring-white/50 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
+                  class="surge-input w-full cursor-pointer appearance-none scheme-dark rounded-xl py-3 pl-4 pr-10 text-sm font-medium text-white"
                 >
                   {% for value in option.values %}
                     <option
@@ -84,42 +79,27 @@
                     >{{ value }}</option>
                   {% endfor %}
                 </select>
-                <svg class="pointer-events-none absolute right-5 top-1/2 -translate-y-1/2 text-white/60" width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true">
-                  <path d="M2.5 4.5 6 8l3.5-3.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                <svg class="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-sky-300/70" width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true">
+                  <path d="M2.5 4.5 6 8l3.5-3.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
                 </svg>
               </div>
             </div>
           {% endfor %}
         </div>
-        {%- comment -%}
-          The hidden chips carry each variant's price and stock note, so the
-          storefront script repeats the chosen variant's here: its price, its
-          `data-availability` (which shows the matching stock note), or that
-          the chosen values name no variant. It starts at the first variant.
-        {%- endcomment -%}
-        <div data-chosen-variant aria-live="polite" class="-mt-8 text-sm">
-          <span data-chosen-variant-price class="text-price font-mono">{{ first_variant.unitPrice | money }}</span>
+        <div data-chosen-variant aria-live="polite" class="-mt-3 text-sm">
+          <span data-chosen-variant-price class="text-price surge-glow-text font-mono font-bold text-lg">{{ first_variant.unitPrice | money }}</span>
           {% render 'variant-availability' %}
-          <span data-chosen-variant-unmatched hidden class="text-xs text-red-400">Not available in this combination</span>
+          <span data-chosen-variant-unmatched hidden class="text-xs text-rose-400">Not available in this combination</span>
         </div>
       {% endif %}
 
       {% if product.variants.size > 0 %}
         <fieldset {% if product.options.size > 0 %}hidden{% endif %}>
-          <legend class="mb-3 text-sm font-medium text-white">Variants <span class="opacity-50" aria-hidden="true">&#x2198;</span></legend>
-          <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
-            {%- comment -%}
-              A native radio group: Tab reaches the checked variant, the arrow
-              keys move the choice, and screen readers announce each label's
-              name, price, stock note and checked state. The chip's ring follows
-              its checked radio, so selecting needs no script.
-              No stock state here: this page is served from the page cache. The
-              cart drawer sets each chip's `data-availability` from live stock,
-              which reveals the matching 'variant-availability' note.
-            {%- endcomment -%}
+          <legend data-i18n="select_plan" class="mb-3 text-xs font-semibold uppercase tracking-[0.12em] text-sky-300/85">Select Plan / Variant</legend>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             {% for variant in product.variants %}
               <label
-                class="block cursor-pointer rounded-2xl ring-3 px-5 py-3 transition-all duration-200 ring-white/0 bg-black/20 hover:ring-white/50 has-checked:ring-blue-500 has-checked:bg-transparent has-focus-visible:outline-2 has-focus-visible:outline-offset-4 has-focus-visible:outline-white"
+                class="block cursor-pointer rounded-xl border border-white/10 bg-[#070c18]/80 px-4 py-3.5 transition-all duration-150 hover:border-sky-400/50 has-checked:border-sky-400 has-checked:bg-sky-500/15 has-checked:shadow-[0_0_22px_-8px_rgba(56,189,248,0.65)] has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-sky-400"
                 data-variant-id="{{ variant.id }}"
                 data-variant-name="{{ variant.name }}"
                 data-price-minor-units="{{ variant.unitPrice | money_minor_units }}"
@@ -127,10 +107,10 @@
                 data-variant-options-key="{{ variant.optionsKey }}"
               >
                 <input type="radio" class="sr-only" name="variant-{{ product.id }}" value="{{ variant.id }}" {% if forloop.first %}checked{% endif %}>
-                <span class="block text-sm font-medium text-white/90">{{ variant.name }}</span>
-                <span class="block text-xs text-price font-mono mt-0.5">
+                <span class="block text-sm font-semibold text-white">{{ variant.name }}</span>
+                <span class="block text-sm text-price font-mono font-bold mt-1">
                   {{- variant.unitPrice | money -}}
-                  {%- if variant.recurrence %} <span class="font-sans text-white/50">{{ variant.recurrence.priceSuffix }}</span>{% endif -%}
+                  {%- if variant.recurrence %} <span class="font-sans text-xs font-normal text-slate-400">{{ variant.recurrence.priceSuffix }}</span>{% endif -%}
                 </span>
                 {% render 'variant-availability' %}
               </label>
@@ -139,34 +119,54 @@
         </fieldset>
       {% endif %}
 
-      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
         <button
           type="button"
           data-buy-now
-          class="flex items-center cursor-pointer justify-between gap-2 rounded-2xl text-sm bg-white text-black font-medium py-3 px-5 transition-opacity enabled:hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40"
+          class="surge-btn-primary flex items-center cursor-pointer justify-center gap-2 rounded-xl text-sm font-bold h-12 px-5 disabled:cursor-not-allowed disabled:opacity-40"
         >
-          Buy Now
-          <img src="{{ 'card.svg' | asset_url }}" alt="" width="18" height="18">
+          <svg class="size-4" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M13.5 2L5 13h6l-1 9 9-11h-6l.5-9z" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/>
+          </svg>
+          <span data-i18n="buy_now">Buy Now</span>
         </button>
         <button
           type="button"
           data-add-to-cart
-          class="flex items-center cursor-pointer justify-between gap-2 rounded-2xl text-sm bg-black/30 text-white font-medium py-3 px-5 transition-colors enabled:hover:bg-white/10 disabled:cursor-not-allowed disabled:opacity-40"
+          class="surge-btn-glass flex items-center cursor-pointer justify-center gap-2 rounded-xl text-sm font-semibold h-12 px-5 disabled:cursor-not-allowed disabled:opacity-40"
         >
-          Add to Cart
-          <img src="{{ 'cart.svg' | asset_url }}" alt="" width="18" height="18">
+          <svg class="size-4" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M3 4h2l2.4 10.2a2 2 0 0 0 1.95 1.55h8.3a2 2 0 0 0 1.93-1.46L21 7H6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+            <circle cx="9.5" cy="19.5" r="1.4" fill="currentColor"/>
+            <circle cx="17.5" cy="19.5" r="1.4" fill="currentColor"/>
+          </svg>
+          <span data-i18n="add_to_cart">Add to Cart</span>
         </button>
       </div>
 
+      <div class="grid grid-cols-3 gap-2 text-center text-[11px] text-slate-400 pt-2 border-t border-white/[0.07]">
+        <div class="flex flex-col items-center gap-1 py-1">
+          <svg class="size-4 text-sky-400" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M13.5 2L5 13h6l-1 9 9-11h-6l.5-9z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>
+          Instant Key
+        </div>
+        <div class="flex flex-col items-center gap-1 py-1">
+          <svg class="size-4 text-emerald-400" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3l8 4v6c0 4.5-3.4 7.8-8 9-4.6-1.2-8-4.5-8-9V7l8-4z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>
+          Secure Pay
+        </div>
+        <div class="flex flex-col items-center gap-1 py-1">
+          <svg class="size-4 text-sky-400" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.7"/><path d="M12 7v5l3 2" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+          24/7 Portal
+        </div>
+      </div>
+
       {% if product.description %}
-        <div class="flex flex-col gap-2">
-          <p class="text-sm font-medium text-white">Description <span class="opacity-50" aria-hidden="true">&#x2198;</span></p>
-          <div class="markdown-content text-sm text-white/40 leading-relaxed">{{ product.description | markdown }}</div>
+        <div class="flex flex-col gap-3 pt-4 border-t border-white/[0.07]">
+          <h2 data-i18n="description_heading" class="text-xs font-semibold uppercase tracking-[0.12em] text-sky-300/85">Description</h2>
+          <div class="markdown-content text-sm text-slate-300 leading-relaxed">{{ product.description | markdown }}</div>
         </div>
       {% endif %}
     </div>
   </section>
 
-  {%- comment -%} Published reviews, when the store has the reviews plugin: average rating, breakdown and the newest reviews. {%- endcomment %}
   {% plugin_block "reviews/product-reviews@1", product_id: product.id %}
 </div>

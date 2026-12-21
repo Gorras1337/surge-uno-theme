@@ -1,32 +1,109 @@
 {
-  "name": "Starter Theme",
-  "description": "A clean, minimal starter theme for Novinzo storefronts. Perfect for customization.",
-  "author": "Novinzo",
-  "tags": ["minimal", "starter", "clean"],
-  "version": "1.5.7",
-  "changelog": "The order page offers swaps and returns of shipped items when the store has the physical goods plugin and takes them",
+  "name": "Surge Gaming Theme",
+  "description": "Dark obsidian gaming theme with electric blue neon lighting, frosted glass UI, instant search, and automated license delivery styling for surge.uno.",
+  "author": "surge.uno",
+  "tags": ["gaming", "dark", "neon", "blue", "software", "licenses"],
+  "version": "1.0.3",
+  "changelog": "Added 5-language flag selector (EN, ES, RU, FR, PT) with browser auto-detection and a dark/light mode toggle in the navbar.",
   "status": "published",
   "extends": "starter@1.5.7",
   "settings": [
     {
       "id": "accent_color",
       "type": "color",
-      "label": "Accent colour",
-      "default": "#d4f264"
+      "label": "Primary blue accent",
+      "group": "Colors & Lighting",
+      "default": "#3b82f6"
+    },
+    {
+      "id": "glow_color",
+      "type": "color",
+      "label": "Secondary neon glow (cyan)",
+      "group": "Colors & Lighting",
+      "default": "#38bdf8"
+    },
+    {
+      "id": "show_announcement_bar",
+      "type": "boolean",
+      "label": "Show top announcement bar",
+      "group": "Announcement & Promo",
+      "default": true
+    },
+    {
+      "id": "announcement_text",
+      "type": "text",
+      "label": "Announcement bar text",
+      "group": "Announcement & Promo",
+      "default": "INSTANT DELIVERY · Automated digital products 24/7"
+    },
+    {
+      "id": "announcement_code",
+      "type": "text",
+      "label": "Optional promo code in top bar",
+      "group": "Announcement & Promo",
+      "default": ""
+    },
+    {
+      "id": "show_promo_banner",
+      "type": "boolean",
+      "label": "Show featured promo banner",
+      "group": "Announcement & Promo",
+      "default": false
+    },
+    {
+      "id": "promo_badge",
+      "type": "text",
+      "label": "Promo banner badge",
+      "group": "Announcement & Promo",
+      "default": "LIMITED OFFER"
+    },
+    {
+      "id": "promo_heading",
+      "type": "text",
+      "label": "Promo banner heading",
+      "group": "Announcement & Promo",
+      "default": "Save on your next order"
+    },
+    {
+      "id": "promo_text",
+      "type": "text",
+      "label": "Promo banner subtitle",
+      "group": "Announcement & Promo",
+      "default": "Apply this code at checkout for an instant discount."
+    },
+    {
+      "id": "promo_code",
+      "type": "text",
+      "label": "Promo banner code",
+      "group": "Announcement & Promo",
+      "default": "SURGE10"
+    },
+    {
+      "id": "hero_badge",
+      "type": "text",
+      "label": "Hero status badge",
+      "group": "Home page",
+      "default": "ONLINE · INSTANT DELIVERY"
     },
     {
       "id": "hero_heading",
       "type": "text",
-      "label": "Heading",
+      "label": "Heading (leave empty for store headline)",
       "group": "Home page",
-      "default": ""
+      "default": "Level up with surge.uno. Keys in seconds."
     },
     {
       "id": "hero_text",
       "type": "textarea",
       "label": "Text under the heading",
       "group": "Home page",
-      "default": "Browse our full catalog."
+      "default": "Premium digital products with instant automated delivery, encrypted checkout, and 24/7 support."
+    },
+    {
+      "id": "hero_image",
+      "type": "image",
+      "label": "Optional hero image (right side)",
+      "group": "Home page"
     },
     {
       "id": "show_customer_count",
@@ -41,6 +118,83 @@
       "label": "Show the category filter",
       "group": "Home page",
       "default": true
+    },
+    {
+      "id": "status_badge_text",
+      "type": "text",
+      "label": "Product card status pill",
+      "group": "Home page",
+      "default": "INSTANT"
+    },
+    {
+      "id": "show_how_it_works",
+      "type": "boolean",
+      "label": "Show How It Works section",
+      "group": "Home page",
+      "default": true
+    },
+    {
+      "id": "show_faq",
+      "type": "boolean",
+      "label": "Show FAQ section",
+      "group": "Home page",
+      "default": true
+    },
+    {
+      "id": "badge_limited_text",
+      "type": "text",
+      "label": "Limited Deal badge label",
+      "group": "Product Badges",
+      "default": "LIMITED DEAL"
+    },
+    {
+      "id": "badge_limited_slugs",
+      "type": "text",
+      "label": "Limited Deal product slugs (comma-separated)",
+      "group": "Product Badges",
+      "default": ""
+    },
+    {
+      "id": "badge_new_text",
+      "type": "text",
+      "label": "New badge label",
+      "group": "Product Badges",
+      "default": "NEW"
+    },
+    {
+      "id": "badge_new_slugs",
+      "type": "text",
+      "label": "New product slugs (comma-separated)",
+      "group": "Product Badges",
+      "default": ""
+    },
+    {
+      "id": "badge_best_text",
+      "type": "text",
+      "label": "Best Seller badge label",
+      "group": "Product Badges",
+      "default": "BEST SELLER"
+    },
+    {
+      "id": "badge_best_slugs",
+      "type": "text",
+      "label": "Best Seller product slugs (comma-separated)",
+      "group": "Product Badges",
+      "default": ""
+    },
+    {
+      "id": "discord_url",
+      "type": "text",
+      "label": "Discord invite URL (optional)",
+      "group": "Social & Footer",
+      "default": ""
+    },
+    {
+      "id": "footer_tagline",
+      "type": "textarea",
+      "label": "Footer tagline",
+      "group": "Social & Footer",
+      "default": "Automated digital product delivery built for gamers and power users."
     }
   ]
 }

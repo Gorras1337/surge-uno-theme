@@ -1,43 +1,191 @@
-<header class="flex items-center justify-between relative z-10 pt-5 lg:pt-0">
-  <a href="/" class="flex items-center gap-2.5">
-    {% if store.logoImageUrl %}
-      {%- comment -%} Decorative: the link already carries the store name as text. {%- endcomment -%}
-      <img
-        src="{{ store.logoImageUrl | image_url: width: 64 }}"
-        alt=""
-        width="26"
-        height="26"
-        class="block size-6.5 shrink-0 rounded-full object-cover"
-      >
-    {% else %}
-      {% render 'logo-placeholder', logo_size: 'size-6.5' %}
-    {% endif %}
-    <span class="font-medium text-white">{{ store.name }}</span>
-  </a>
-  <div class="flex items-center gap-2">
-    <button
-      type="button"
-      data-cart-open
-      aria-label="Cart"
-      class="relative flex items-center justify-center size-9 rounded-xl bg-black/7.5 text-white/70 transition-colors cursor-pointer hover:bg-white/10 hover:text-white"
-    >
-      <img src="{{ 'cart.svg' | asset_url }}" alt="" width="16" height="16">
-      {%- comment -%}
-        The cart lives in the browser, so the page is rendered without it: the counter reads
-        the cart itself and keeps up as it changes. An empty cart shows no badge.
-      {%- endcomment %}
-      <nz-cart-counter hidden-when-empty class="absolute -top-1.5 -right-1.5"></nz-cart-counter>
-    </button>
-    {%- comment -%}
-      The page is cached for every visitor, so the link cannot depend on who is signed in. The
-      orders page is the account: it sends a buyer who is not signed in to sign in, and back.
-    {%- endcomment %}
-    <a
-      href="/orders"
-      aria-label="Account"
-      class="flex items-center justify-center size-9 rounded-xl bg-black/7.5 text-white/70 transition-colors hover:bg-white/10 hover:text-white"
-    >
-      <img src="{{ 'user.svg' | asset_url }}" alt="" width="16" height="16">
+<div class="sticky top-0 z-30 px-4 sm:px-6 pt-3 pb-2">
+  <header
+    data-surge-navbar
+    data-scrolled="false"
+    class="surge-navbar mx-auto max-w-[1280px] h-[68px] rounded-[20px] px-3 sm:px-5 lg:px-6 flex items-center justify-between gap-2 sm:gap-4"
+  >
+    <a href="/" class="flex items-center gap-2.5 shrink-0 group min-w-0">
+      {% if store.logoImageUrl %}
+        <img
+          src="{{ store.logoImageUrl | image_url: width: 64 }}"
+          alt=""
+          width="32"
+          height="32"
+          class="block size-8 shrink-0 rounded-xl object-cover ring-1 ring-sky-400/35"
+        >
+      {% else %}
+        {% render 'logo-placeholder', logo_size: 'size-8' %}
+      {% endif %}
+      <span class="font-bold tracking-tight text-white text-base sm:text-lg group-hover:text-sky-200 transition-colors truncate">
+        {{ store.name }}
+      </span>
     </a>
-  </div>
-</header>
+
+    <nav aria-label="Primary" class="hidden lg:flex items-center gap-1">
+      <a href="/" data-i18n="nav_home" class="whitespace-nowrap px-3.5 py-2 rounded-xl text-sm font-medium text-slate-200 hover:text-white hover:bg-white/[0.07] transition-colors">
+        Home
+      </a>
+      <a href="/#products" data-i18n="nav_products" class="whitespace-nowrap px-3.5 py-2 rounded-xl text-sm font-medium text-slate-300 hover:text-white hover:bg-white/[0.07] transition-colors">
+        Products
+      </a>
+      {% if settings.show_how_it_works %}
+        <a href="/#how-it-works" data-i18n="nav_how" class="whitespace-nowrap px-3.5 py-2 rounded-xl text-sm font-medium text-slate-300 hover:text-white hover:bg-white/[0.07] transition-colors">
+          How it works
+        </a>
+      {% endif %}
+      {% if settings.show_faq %}
+        <a href="/#faq" data-i18n="nav_faq" class="whitespace-nowrap px-3.5 py-2 rounded-xl text-sm font-medium text-slate-300 hover:text-white hover:bg-white/[0.07] transition-colors">
+          FAQ
+        </a>
+      {% endif %}
+    </nav>
+
+    <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+      {%- comment -%} Language Selector with crisp inline SVG flags (EN, ES, RU, FR, PT) {%- endcomment -%}
+      <div class="relative" data-lang-selector>
+        <button
+          type="button"
+          data-lang-toggle
+          aria-haspopup="listbox"
+          aria-expanded="false"
+          aria-label="Language"
+          class="surge-btn-glass cursor-pointer inline-flex items-center gap-1.5 h-10 px-2.5 sm:px-3 rounded-xl text-xs font-semibold text-slate-200"
+        >
+          <span data-lang-current-flag class="inline-flex items-center shrink-0 rounded-[3px] overflow-hidden ring-1 ring-white/15">
+            <svg width="18" height="12" viewBox="0 0 18 12" aria-hidden="true">
+              <rect width="18" height="12" fill="#012169"/>
+              <path d="M0 0l18 12M18 0L0 12" stroke="#fff" stroke-width="2"/>
+              <path d="M0 0l18 12M18 0L0 12" stroke="#C8102E" stroke-width="1"/>
+              <path d="M9 0v12M0 6h18" stroke="#fff" stroke-width="3.2"/>
+              <path d="M9 0v12M0 6h18" stroke="#C8102E" stroke-width="1.8"/>
+            </svg>
+          </span>
+          <span data-lang-current-code class="hidden sm:inline font-mono">EN</span>
+          <svg class="size-3 text-slate-400" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </button>
+
+        <div
+          data-lang-menu
+          role="listbox"
+          hidden
+          class="surge-lang-menu absolute right-0 mt-2 w-40 rounded-2xl p-1.5 z-50 flex flex-col gap-0.5"
+        >
+          <button type="button" data-lang-option="en" role="option" aria-current="true" class="surge-lang-option cursor-pointer flex items-center gap-2.5 w-full rounded-xl px-3 py-2 text-xs font-medium text-slate-200 hover:bg-white/[0.07] transition-colors text-left">
+            <span class="inline-flex shrink-0 rounded-[3px] overflow-hidden ring-1 ring-white/15">
+              <svg width="18" height="12" viewBox="0 0 18 12" aria-hidden="true">
+                <rect width="18" height="12" fill="#012169"/>
+                <path d="M0 0l18 12M18 0L0 12" stroke="#fff" stroke-width="2"/>
+                <path d="M0 0l18 12M18 0L0 12" stroke="#C8102E" stroke-width="1"/>
+                <path d="M9 0v12M0 6h18" stroke="#fff" stroke-width="3.2"/>
+                <path d="M9 0v12M0 6h18" stroke="#C8102E" stroke-width="1.8"/>
+              </svg>
+            </span>
+            <span>English</span>
+          </button>
+
+          <button type="button" data-lang-option="es" role="option" aria-current="false" class="surge-lang-option cursor-pointer flex items-center gap-2.5 w-full rounded-xl px-3 py-2 text-xs font-medium text-slate-200 hover:bg-white/[0.07] transition-colors text-left">
+            <span class="inline-flex shrink-0 rounded-[3px] overflow-hidden ring-1 ring-white/15">
+              <svg width="18" height="12" viewBox="0 0 18 12" aria-hidden="true">
+                <rect width="18" height="12" fill="#AA151B"/>
+                <rect y="3" width="18" height="6" fill="#F1BF00"/>
+              </svg>
+            </span>
+            <span>Español</span>
+          </button>
+
+          <button type="button" data-lang-option="ru" role="option" aria-current="false" class="surge-lang-option cursor-pointer flex items-center gap-2.5 w-full rounded-xl px-3 py-2 text-xs font-medium text-slate-200 hover:bg-white/[0.07] transition-colors text-left">
+            <span class="inline-flex shrink-0 rounded-[3px] overflow-hidden ring-1 ring-white/15">
+              <svg width="18" height="12" viewBox="0 0 18 12" aria-hidden="true">
+                <rect width="18" height="4" fill="#FFFFFF"/>
+                <rect y="4" width="18" height="4" fill="#0039A6"/>
+                <rect y="8" width="18" height="4" fill="#D52B1E"/>
+              </svg>
+            </span>
+            <span>Русский</span>
+          </button>
+
+          <button type="button" data-lang-option="fr" role="option" aria-current="false" class="surge-lang-option cursor-pointer flex items-center gap-2.5 w-full rounded-xl px-3 py-2 text-xs font-medium text-slate-200 hover:bg-white/[0.07] transition-colors text-left">
+            <span class="inline-flex shrink-0 rounded-[3px] overflow-hidden ring-1 ring-white/15">
+              <svg width="18" height="12" viewBox="0 0 18 12" aria-hidden="true">
+                <rect width="6" height="12" fill="#002395"/>
+                <rect x="6" width="6" height="12" fill="#FFFFFF"/>
+                <rect x="12" width="6" height="12" fill="#ED2939"/>
+              </svg>
+            </span>
+            <span>Français</span>
+          </button>
+
+          <button type="button" data-lang-option="pt" role="option" aria-current="false" class="surge-lang-option cursor-pointer flex items-center gap-2.5 w-full rounded-xl px-3 py-2 text-xs font-medium text-slate-200 hover:bg-white/[0.07] transition-colors text-left">
+            <span class="inline-flex shrink-0 rounded-[3px] overflow-hidden ring-1 ring-white/15">
+              <svg width="18" height="12" viewBox="0 0 18 12" aria-hidden="true">
+                <rect width="7" height="12" fill="#006600"/>
+                <rect x="7" width="11" height="12" fill="#FF0000"/>
+                <circle cx="7" cy="6" r="2.2" fill="#FFCC00"/>
+              </svg>
+            </span>
+            <span>Português</span>
+          </button>
+        </div>
+      </div>
+
+      {%- comment -%} Dark / Light Mode Toggle (Sun / Moon) {%- endcomment -%}
+      <button
+        type="button"
+        data-theme-toggle
+        aria-label="Toggle light or dark mode"
+        title="Toggle theme"
+        class="surge-btn-glass cursor-pointer flex items-center justify-center size-10 rounded-xl text-slate-200"
+      >
+        <svg class="surge-icon-sun size-4.5 text-amber-300" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <circle cx="12" cy="12" r="4" stroke="currentColor" stroke-width="1.8"/>
+          <path d="M12 2.5v2.2M12 19.3v2.2M4.9 4.9l1.6 1.6M17.5 17.5l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.9 19.1l1.6-1.6M17.5 6.5l1.6-1.6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+        </svg>
+        <svg class="surge-icon-moon size-4.5 text-sky-600" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M20.2 14.5A8.5 8.5 0 0 1 9.5 3.8a8.5 8.5 0 1 0 10.7 10.7Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+        </svg>
+      </button>
+
+      {% if settings.discord_url != blank %}
+        <a
+          href="{{ settings.discord_url }}"
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label="Discord"
+          class="surge-btn-glass hidden sm:flex items-center justify-center size-10 rounded-xl text-slate-300 hover:text-white"
+        >
+          <svg class="size-4.5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994a.076.076 0 0 0-.041-.106 13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.028ZM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.956 2.418-2.157 2.418Zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.946 2.418-2.157 2.418Z"/>
+          </svg>
+        </a>
+      {% endif %}
+
+      <button
+        type="button"
+        data-cart-open
+        aria-label="Cart"
+        class="surge-btn-glass relative flex items-center justify-center size-10 rounded-xl text-slate-200 cursor-pointer"
+      >
+        <svg class="size-4.5" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M3 4h2l2.4 10.2a2 2 0 0 0 1.95 1.55h8.3a2 2 0 0 0 1.93-1.46L21 7H6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="9.5" cy="19.5" r="1.4" fill="currentColor"/>
+          <circle cx="17.5" cy="19.5" r="1.4" fill="currentColor"/>
+        </svg>
+        <nz-cart-counter hidden-when-empty class="absolute -top-1.5 -right-1.5"></nz-cart-counter>
+      </button>
+
+      <a
+        href="/orders"
+        aria-label="Account and Orders"
+        class="surge-btn-primary whitespace-nowrap inline-flex items-center gap-2 h-10 px-3 sm:px-4 rounded-xl text-sm font-semibold"
+      >
+        <svg class="size-4" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <circle cx="12" cy="8" r="3.6" stroke="currentColor" stroke-width="1.8"/>
+          <path d="M5 19.5c0-3.3 3.1-5.5 7-5.5s7 2.2 7 5.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+        </svg>
+        <span data-i18n="nav_orders" class="hidden sm:inline">My Orders</span>
+      </a>
+    </div>
+  </header>
+</div>

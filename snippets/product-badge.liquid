@@ -1,0 +1,40 @@
+{%- comment -%}
+  Resolves and renders a product's corner highlight badge from Theme settings.
+  Checks exact URL slug matches in `badge_limited_slugs`, `badge_new_slugs`,
+  and `badge_best_slugs` (comma-separated lists in Novinzo Theme settings).
+  Caller passes `product: product` and optional `fallback_label` (e.g. 'Digital').
+{%- endcomment -%}
+{%- assign badge_slug = product.urlSlug | downcase -%}
+{%- assign limited_list = settings.badge_limited_slugs | downcase | remove: ' ' | split: ',' -%}
+{%- assign new_list = settings.badge_new_slugs | downcase | remove: ' ' | split: ',' -%}
+{%- assign best_list = settings.badge_best_slugs | downcase | remove: ' ' | split: ',' -%}
+
+{%- if badge_slug != blank and limited_list contains badge_slug -%}
+  <span class="surge-badge-limited inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[10px] font-extrabold uppercase tracking-[0.06em]">
+    <svg class="size-3 shrink-0 text-orange-400 drop-shadow-[0_0_6px_rgba(251,146,60,0.8)]" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+      <path d="M12.7 2.4c.2 2.4-.9 4.2-2.2 5.7-.9 1-1.8 2-1.8 3.6 0 .8.3 1.6.9 2.1-.1-.9.3-1.8 1-2.4.1 1.6 1 2.7 2.1 3.7.7.6 1.3 1.4 1.3 2.5 0 1.4-1 2.4-2.3 2.6 3.5-.2 6.3-3 6.3-6.6 0-3.3-2-5.4-3.3-7.1-.9-1.2-1.7-2.4-2-4.1ZM8.6 9.8C6.9 11.4 6 13.4 6 15.6 6 19 8.5 21.8 11.7 22c-1.8-.8-2.9-2.4-2.9-4.3 0-1.4.6-2.5 1.4-3.4-1-.9-1.6-2.2-1.6-4.5Z"/>
+    </svg>
+    {{ settings.badge_limited_text | default: 'LIMITED DEAL' }}
+  </span>
+{%- elsif badge_slug != blank and best_list contains badge_slug -%}
+  <span class="surge-badge-best inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[10px] font-extrabold uppercase tracking-[0.06em]">
+    <svg class="size-3 shrink-0 text-amber-300" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+      <path d="m12 2.5 2.9 5.9 6.5.9-4.7 4.6 1.1 6.5L12 17.3l-5.8 3.1 1.1-6.5-4.7-4.6 6.5-.9L12 2.5Z"/>
+    </svg>
+    {{ settings.badge_best_text | default: 'BEST SELLER' }}
+  </span>
+{%- elsif badge_slug != blank and new_list contains badge_slug -%}
+  <span class="surge-badge-new inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[10px] font-extrabold uppercase tracking-[0.06em]">
+    <svg class="size-3 shrink-0 text-sky-300" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+      <path d="m12 2 2.2 6.3L20.5 10.5l-6.3 2.2L12 19l-2.2-6.3L3.5 10.5l6.3-2.2L12 2Z"/>
+    </svg>
+    {{ settings.badge_new_text | default: 'NEW' }}
+  </span>
+{%- elsif fallback_label != blank -%}
+  <span class="surge-pill-blue inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.08em]">
+    <svg class="size-2.5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+      <path d="M13.5 2L5 13h6l-1 9 9-11h-6l.5-9z"/>
+    </svg>
+    {{ fallback_label }}
+  </span>
+{%- endif -%}

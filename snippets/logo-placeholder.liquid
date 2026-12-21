@@ -1,5 +1,9 @@
-{%- comment -%} The stand-in a store without a logo gets, matching the login and orders pages. {%- endcomment -%}
-<span
-  class="block {{ logo_size | default: 'size-8' }} shrink-0 rounded-full bg-[radial-gradient(circle_at_30%_25%,#eff6ff,#7dd3fc_45%,#38bdf8)]"
-  aria-hidden="true"
-></span>
+{%- comment -%}
+  Surge.uno electric blue emblem placeholder shown when the store has no uploaded logo.
+  Caller may pass `logo_size` (defaults to 'size-8').
+{%- endcomment -%}
+<span class="{{ logo_size | default: 'size-8' }} shrink-0 rounded-xl flex items-center justify-center bg-[#0c1a38] border border-sky-400/40 shadow-[0_0_16px_-3px_rgba(56,189,248,0.55)]" aria-hidden="true">
+  <svg class="w-[58%] h-[58%] drop-shadow-[0_0_8px_rgba(56,189,248,0.8)]" viewBox="0 0 24 24" fill="none">
+    <path d="M13.5 2L5 13h6l-1 9 9-11h-6l.5-9z" fill="#38bdf8" stroke="#bae6fd" stroke-width="0.9" stroke-linejoin="round" />
+  </svg>
+</span>

@@ -1,6 +1,7 @@
 @import "tailwindcss";
 
 @source "../**/*.liquid";
+@source "../assets/theme.js";
 /*
  * The starter's own Liquid, for the pages this theme inherits from it (theme.json's
  * extends): they render with this stylesheet too. The deploy action and the theme CLI
@@ -9,14 +10,7 @@
 @source "../.novinzo/base";
 
 /*
- * Self-hosted latin and latin-ext subsets (SIL Open Font License 1.1: OFL.txt),
- * as served by Google Fonts. The theme uses upright weights 400-700 only; Inter
- * keeps its full wght + opsz variable axes so large headings keep their display
- * optical size. Browsers download a face only when the page uses a character in
- * its unicode-range, so latin-ext costs nothing on latin-only pages and is not
- * preloaded. Cyrillic, Greek and Vietnamese are not shipped and fall back to
- * the system font. The latin Inter path matches the `asset_url` output the
- * layout preloads, so the preload is reused rather than fetched twice.
+ * Self-hosted Inter & JetBrains Mono fonts (SIL Open Font License 1.1: OFL.txt).
  */
 @font-face {
   font-family: "Inter";
@@ -65,87 +59,522 @@
 }
 
 /*
- * Design tokens: each `--color-*` generates its utilities (`--color-card` gives `bg-card`,
- * `bg-card/70`, …), so the palette changes here, darkest to lightest.
+ * Surge.uno Design Tokens — deep obsidian + electric blue neon lighting.
+ * Note: layouts/default.liquid overrides `--surge-accent` and `--surge-glow`
+ * dynamically from theme.json settings.
  */
 @theme {
-  --color-surface: #090909; /* the page surface the content scrolls on */
-  --color-canvas: #101010; /* the frame around that surface, and the "Powered by" notch; layouts/default.liquid repeats it as theme-color */
-  --color-panel: #111111; /* the footer's store panel */
-  --color-card: #161616; /* product cards, the product info card and the category filter */
-  --color-well: #1f1f1f; /* behind product images */
-  --color-price: #d4f264; /* prices and accents; layouts/default.liquid sets it to the `accent_color` setting, whose default in theme.json repeats this */
+  --color-surface: #05070d;
+  --color-canvas: #070a12;
+  --color-panel: #0b101d;
+  --color-card: #0f1626;
+  --color-well: #131c31;
+  --color-price: #7dd3fc;
+  --color-surge: #3b82f6;
+  --color-surge-glow: #38bdf8;
   --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
 }
 
+:root {
+  --surge-accent: #3b82f6;
+  --surge-glow: #38bdf8;
+  --surge-line: rgba(56, 189, 248, 0.16);
+  --surge-line-strong: rgba(59, 130, 246, 0.48);
+  --surge-text-1: #f1f5f9;
+  --surge-text-2: #cbd5e1;
+  --surge-text-3: #8798b4;
+}
+
 @layer base {
   html {
-    background-color: var(--color-canvas);
-    color: #fff;
+    background-color: var(--color-surface);
+    color: var(--surge-text-1);
     font-family: var(--font-sans);
+    scroll-behavior: smooth;
+  }
+
+  body {
+    background-color: var(--color-surface);
+    color: var(--surge-text-1);
+    overflow-x: hidden;
+  }
+
+  ::selection {
+    background-color: color-mix(in srgb, var(--surge-accent) 45%, transparent);
+    color: #fff;
   }
 }
 
 /*
- * Stock of the product page's variants. The page is cached without stock state;
- * the storefront script sets each variant chip's live `data-availability`, and
- * these variants style what sits inside the chip by it (`hidden sold-out:block`).
- * (`group-data-[availability=sold_out]:` can't be used — the build's candidate
- * scanner splits class names at the `=`.)
+ * Live stock availability variants set on product variant chips by Novinzo's storefront script.
  */
 @custom-variant sold-out (&:where([data-availability="sold_out"] *));
 @custom-variant low-stock (&:where([data-availability="low_stock"] *));
 @custom-variant stock-unconfirmed (&:where([data-availability="unconfirmed"] *));
 
 /*
- * Aurora background images sitting behind all content: bg.webp pinned to the
- * top of the page surface, bg2.webp to the bottom. (Background `url(...)` can't
- * be a Tailwind utility — the build's candidate scanner chokes on the parens.)
- * `local` attachment scrolls them with the content (the surface is the scroll
- * container) rather than pinning to the viewport.
+ * Atmospheric Cosmic Blue Lighting Backdrop
+ * Simulates ambient RGB/neon blue stage lights over deep obsidian without heavy image assets.
  */
-.page-bg {
-  background-image: url("/theme/assets/bg.webp"), url("/theme/assets/bg2.webp");
-  background-repeat: no-repeat;
-  background-position:
-    top center,
-    bottom center;
-  background-size: 100% auto;
-  background-attachment: local;
+.surge-backdrop {
+  position: relative;
+  background-color: #05070d;
+  background-image:
+    radial-gradient(62% 52% at 50% -10%, color-mix(in srgb, var(--surge-accent) 28%, transparent), transparent 68%),
+    radial-gradient(38% 36% at 86% 12%, color-mix(in srgb, var(--surge-glow) 22%, transparent), transparent 72%),
+    radial-gradient(36% 32% at 12% 24%, color-mix(in srgb, var(--surge-accent) 16%, transparent), transparent 74%),
+    linear-gradient(180deg, #070b16 0%, #05070d 55%, #04060b 100%);
 }
 
-/* Notch tab: rounded bottom corners + concave top flares into the surface. */
-.notch {
-  --notch-concave: 1rem; /* ← single source of truth for concave roundness */
-  position: relative;
-  background: var(--color-canvas);
-  border-end-start-radius: 1.25rem;
-  border-end-end-radius: 1.25rem;
+.surge-stars {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0.48;
+  background-image:
+    radial-gradient(1px 1px at 14% 18%, rgba(186, 230, 253, 0.9), transparent),
+    radial-gradient(1.2px 1.2px at 28% 8%, rgba(255, 255, 255, 0.75), transparent),
+    radial-gradient(1px 1px at 42% 26%, rgba(125, 211, 252, 0.8), transparent),
+    radial-gradient(1.5px 1.5px at 59% 11%, rgba(255, 255, 255, 0.7), transparent),
+    radial-gradient(1px 1px at 73% 21%, rgba(186, 230, 253, 0.85), transparent),
+    radial-gradient(1.2px 1.2px at 87% 14%, rgba(255, 255, 255, 0.8), transparent),
+    radial-gradient(1px 1px at 93% 35%, rgba(125, 211, 252, 0.65), transparent),
+    radial-gradient(1px 1px at 7% 40%, rgba(186, 230, 253, 0.65), transparent),
+    radial-gradient(1.2px 1.2px at 66% 42%, rgba(255, 255, 255, 0.45), transparent),
+    radial-gradient(1px 1px at 34% 48%, rgba(125, 211, 252, 0.5), transparent);
+  background-size: 640px 520px;
+  -webkit-mask-image: linear-gradient(180deg, #000 0%, rgba(0, 0, 0, 0.5) 42%, transparent 82%);
+  mask-image: linear-gradient(180deg, #000 0%, rgba(0, 0, 0, 0.5) 42%, transparent 82%);
 }
-.notch::before,
-.notch::after {
-  content: "";
+
+.surge-grid-bg {
   position: absolute;
-  top: 0;
-  width: var(--notch-concave);
-  height: var(--notch-concave);
-  background: var(--color-canvas);
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  background-image:
+    linear-gradient(to right, rgba(56, 189, 248, 0.055) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(56, 189, 248, 0.055) 1px, transparent 1px);
+  background-size: 56px 56px;
+  -webkit-mask-image: radial-gradient(75% 65% at 50% 20%, #000 18%, transparent 82%);
+  mask-image: radial-gradient(75% 65% at 50% 20%, #000 18%, transparent 82%);
 }
-.notch::before {
-  left: calc(-1 * var(--notch-concave));
-  -webkit-mask: radial-gradient(circle at bottom left, #0000 var(--notch-concave), #000 0);
-  mask: radial-gradient(circle at bottom left, #0000 var(--notch-concave), #000 0);
+
+/* Glowing ambient orb lights (gaming setup feel) */
+.surge-orb-primary {
+  position: absolute;
+  pointer-events: none;
+  border-radius: 9999px;
+  filter: blur(90px);
+  background: radial-gradient(circle, color-mix(in srgb, var(--surge-accent) 42%, transparent) 0%, transparent 72%);
+  animation: surge-float 11s ease-in-out infinite;
 }
-.notch::after {
-  right: calc(-1 * var(--notch-concave));
-  -webkit-mask: radial-gradient(circle at bottom right, #0000 var(--notch-concave), #000 0);
-  mask: radial-gradient(circle at bottom right, #0000 var(--notch-concave), #000 0);
+
+.surge-orb-cyan {
+  position: absolute;
+  pointer-events: none;
+  border-radius: 9999px;
+  filter: blur(100px);
+  background: radial-gradient(circle, color-mix(in srgb, var(--surge-glow) 34%, transparent) 0%, transparent 72%);
+  animation: surge-float-alt 14s ease-in-out infinite;
+}
+
+@keyframes surge-float {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) scale(1);
+    opacity: 0.72;
+  }
+  50% {
+    transform: translate3d(20px, -18px, 0) scale(1.06);
+    opacity: 0.92;
+  }
+}
+
+@keyframes surge-float-alt {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) scale(1);
+    opacity: 0.58;
+  }
+  50% {
+    transform: translate3d(-18px, 16px, 0) scale(1.08);
+    opacity: 0.82;
+  }
+}
+
+@keyframes surge-pulse-dot {
+  0%, 100% {
+    opacity: 1;
+    box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.65);
+  }
+  50% {
+    opacity: 0.85;
+    box-shadow: 0 0 0 6px rgba(34, 197, 94, 0);
+  }
+}
+
+.surge-dot-live {
+  background-color: #22c55e;
+  box-shadow: 0 0 10px rgba(34, 197, 94, 0.8);
+  animation: surge-pulse-dot 2.2s ease-in-out infinite;
 }
 
 /*
- * Store-authored Markdown (`| markdown`: product descriptions, policies). Its tags carry no
- * classes, so they are styled here; colour and size inherit from the container.
+ * Top Announcement Strip
+ */
+.surge-announcement {
+  background:
+    radial-gradient(60% 180% at 50% 0%, color-mix(in srgb, var(--surge-glow) 22%, transparent), transparent 65%),
+    linear-gradient(90deg, #060b16 0%, #0b162d 50%, #060b16 100%);
+  border-bottom: 1px solid rgba(56, 189, 248, 0.16);
+}
+
+/*
+ * Floating Dark-Glass Navbar Capsule (inspired by 420-services floating pill)
+ */
+.surge-navbar {
+  background: linear-gradient(180deg, rgba(16, 24, 42, 0.72), rgba(9, 14, 26, 0.76));
+  border: 1px solid rgba(125, 211, 252, 0.14);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    0 12px 36px -14px rgba(0, 0, 0, 0.85),
+    0 0 28px -18px color-mix(in srgb, var(--surge-glow) 60%, transparent);
+  backdrop-filter: blur(18px) saturate(160%);
+  -webkit-backdrop-filter: blur(18px) saturate(160%);
+  transition:
+    background 220ms ease,
+    border-color 220ms ease,
+    box-shadow 220ms ease;
+}
+
+.surge-navbar[data-scrolled="true"] {
+  background: linear-gradient(180deg, rgba(10, 15, 28, 0.94), rgba(6, 10, 19, 0.96));
+  border-color: rgba(56, 189, 248, 0.28);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.09),
+    0 20px 44px -16px rgba(0, 0, 0, 0.95),
+    0 0 32px -12px color-mix(in srgb, var(--surge-accent) 45%, transparent);
+}
+
+/*
+ * Glossy 3D-edged Electric Blue Buttons
+ */
+.surge-btn-primary {
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--surge-glow) 82%, var(--surge-accent)) 0%,
+    var(--surge-accent) 52%,
+    color-mix(in srgb, var(--surge-accent) 78%, #0c1f4d) 100%
+  );
+  color: #fff;
+  border: 1px solid rgba(186, 230, 253, 0.34);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.34),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.28),
+    0 10px 26px -8px color-mix(in srgb, var(--surge-accent) 75%, transparent),
+    0 0 18px -6px color-mix(in srgb, var(--surge-glow) 45%, transparent);
+  transition:
+    transform 160ms ease,
+    filter 160ms ease,
+    box-shadow 180ms ease;
+}
+
+.surge-btn-primary:hover:not(:disabled) {
+  transform: translateY(-1px);
+  filter: brightness(1.08);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.42),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.24),
+    0 14px 32px -8px color-mix(in srgb, var(--surge-accent) 88%, transparent),
+    0 0 26px -4px color-mix(in srgb, var(--surge-glow) 60%, transparent);
+}
+
+.surge-btn-primary:active:not(:disabled) {
+  transform: translateY(0);
+}
+
+.surge-btn-glass {
+  background: linear-gradient(180deg, rgba(25, 36, 62, 0.72), rgba(13, 20, 36, 0.8));
+  color: var(--surge-text-1);
+  border: 1px solid rgba(148, 163, 184, 0.18);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  transition:
+    transform 160ms ease,
+    border-color 160ms ease,
+    background 160ms ease,
+    box-shadow 180ms ease;
+}
+
+.surge-btn-glass:hover:not(:disabled) {
+  border-color: color-mix(in srgb, var(--surge-glow) 52%, transparent);
+  background: linear-gradient(180deg, rgba(30, 46, 80, 0.86), rgba(15, 24, 45, 0.9));
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.12),
+    0 0 22px -10px color-mix(in srgb, var(--surge-glow) 65%, transparent);
+}
+
+/*
+ * Dark Glass Surfaces & Product Cards
+ */
+.surge-panel {
+  background: linear-gradient(180deg, rgba(13, 20, 36, 0.78), rgba(9, 13, 24, 0.88));
+  border: 1px solid rgba(56, 189, 248, 0.14);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.06),
+    0 24px 64px -28px rgba(0, 0, 0, 0.9);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+.surge-card {
+  position: relative;
+  background: linear-gradient(180deg, rgba(18, 27, 47, 0.88) 0%, rgba(11, 17, 30, 0.95) 100%);
+  border: 1px solid rgba(56, 189, 248, 0.17);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.06),
+    0 12px 30px -18px rgba(0, 0, 0, 0.92);
+  transition:
+    transform 220ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 220ms ease,
+    box-shadow 220ms ease;
+}
+
+.surge-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: radial-gradient(80% 45% at 50% 0%, color-mix(in srgb, var(--surge-glow) 13%, transparent), transparent 72%);
+  opacity: 0;
+  transition: opacity 220ms ease;
+}
+
+.surge-card:hover {
+  transform: translateY(-4px);
+  border-color: color-mix(in srgb, var(--surge-glow) 52%, transparent);
+  box-shadow:
+    inset 0 1px 0 rgba(186, 230, 253, 0.18),
+    0 20px 44px -16px color-mix(in srgb, var(--surge-accent) 46%, transparent),
+    0 0 28px -12px color-mix(in srgb, var(--surge-glow) 42%, transparent);
+}
+
+.surge-card:hover::before {
+  opacity: 1;
+}
+
+.surge-card:hover .surge-card-img {
+  transform: scale(1.045);
+}
+
+.surge-card-img {
+  transition: transform 360ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Status & Neon Badges */
+.surge-pill-online {
+  background: rgba(16, 46, 30, 0.82);
+  border: 1px solid rgba(34, 197, 94, 0.45);
+  color: #4ade80;
+  box-shadow: 0 0 14px -2px rgba(34, 197, 94, 0.38);
+  backdrop-filter: blur(8px);
+}
+
+.surge-pill-blue {
+  background: color-mix(in srgb, var(--surge-accent) 22%, rgba(8, 16, 34, 0.85));
+  border: 1px solid color-mix(in srgb, var(--surge-glow) 46%, transparent);
+  color: #bae6fd;
+  box-shadow: 0 0 16px -4px color-mix(in srgb, var(--surge-glow) 45%, transparent);
+  backdrop-filter: blur(8px);
+}
+
+/* Per-product corner highlight badges (configured from Theme settings) */
+.surge-badge-limited {
+  background: linear-gradient(180deg, rgba(110, 22, 34, 0.92), rgba(66, 12, 22, 0.94));
+  border: 1px solid rgba(251, 113, 133, 0.5);
+  color: #fff1f2;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.16),
+    0 0 18px -4px rgba(244, 63, 94, 0.58);
+  backdrop-filter: blur(8px);
+}
+
+.surge-badge-new {
+  background: linear-gradient(180deg, rgba(14, 72, 138, 0.92), rgba(9, 41, 88, 0.94));
+  border: 1px solid rgba(56, 189, 248, 0.58);
+  color: #f0f9ff;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.18),
+    0 0 18px -4px rgba(56, 189, 248, 0.6);
+  backdrop-filter: blur(8px);
+}
+
+.surge-badge-best {
+  background: linear-gradient(180deg, rgba(120, 68, 14, 0.92), rgba(74, 38, 8, 0.94));
+  border: 1px solid rgba(251, 191, 36, 0.55);
+  color: #fffbeb;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.16),
+    0 0 18px -4px rgba(245, 158, 11, 0.52);
+  backdrop-filter: blur(8px);
+}
+
+/* Promo Banner with blue spotlight glow */
+.surge-promo-banner {
+  background:
+    radial-gradient(60% 150% at 50% 100%, color-mix(in srgb, var(--surge-glow) 28%, transparent), transparent 64%),
+    radial-gradient(50% 130% at 0% 0%, color-mix(in srgb, var(--surge-accent) 22%, transparent), transparent 62%),
+    linear-gradient(110deg, #0b1326 0%, #0d1b38 48%, #091224 100%);
+  border: 1px solid rgba(56, 189, 248, 0.28);
+  box-shadow:
+    inset 0 1px 0 rgba(186, 230, 253, 0.16),
+    0 24px 56px -22px color-mix(in srgb, var(--surge-accent) 42%, transparent);
+}
+
+/* Benefit Marquee */
+.surge-marquee-mask {
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+}
+
+.surge-marquee-track {
+  display: flex;
+  width: max-content;
+  gap: 0.75rem;
+  animation: surge-marquee 30s linear infinite;
+}
+
+.surge-marquee-mask:hover .surge-marquee-track {
+  animation-play-state: paused;
+}
+
+@keyframes surge-marquee {
+  0% {
+    transform: translateX(0);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .surge-marquee-track,
+  .surge-orb-primary,
+  .surge-orb-cyan,
+  .surge-dot-live {
+    animation: none;
+  }
+}
+
+/* Holographic Hero Showcase Card */
+.surge-holo-card {
+  position: relative;
+  background:
+    radial-gradient(80% 70% at 50% 0%, color-mix(in srgb, var(--surge-glow) 26%, transparent), transparent 70%),
+    linear-gradient(160deg, rgba(16, 26, 48, 0.9) 0%, rgba(8, 13, 25, 0.96) 100%);
+  border: 1px solid rgba(125, 211, 252, 0.28);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.16),
+    0 28px 70px -22px rgba(0, 0, 0, 0.92),
+    0 0 55px -16px color-mix(in srgb, var(--surge-accent) 55%, transparent);
+}
+
+/* Footer top neon horizon line */
+.surge-footer {
+  position: relative;
+  background:
+    radial-gradient(60% 100% at 50% 0%, color-mix(in srgb, var(--surge-accent) 16%, transparent), transparent 70%),
+    linear-gradient(180deg, rgba(9, 14, 26, 0.94), rgba(5, 8, 15, 0.99));
+  border-top: 1px solid rgba(56, 189, 248, 0.18);
+}
+
+.surge-footer::before {
+  content: "";
+  position: absolute;
+  top: -1px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(680px, 85%);
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--surge-glow), var(--surge-accent), transparent);
+  box-shadow: 0 0 18px 2px color-mix(in srgb, var(--surge-glow) 45%, transparent);
+}
+
+/* Gradient headline accent text */
+.surge-gradient-text {
+  background: linear-gradient(100deg, #e0f2fe 0%, #7dd3fc 38%, #38bdf8 70%, #60a5fa 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* Blue text glow for key metrics and prices */
+.surge-glow-text {
+  text-shadow: 0 0 18px color-mix(in srgb, var(--surge-glow) 48%, transparent);
+}
+
+/* FAQ Accordion styling */
+.surge-faq details {
+  background: linear-gradient(180deg, rgba(16, 24, 42, 0.8), rgba(10, 15, 28, 0.9));
+  border: 1px solid rgba(56, 189, 248, 0.14);
+  transition: border-color 180ms ease, box-shadow 180ms ease;
+}
+
+.surge-faq details[open] {
+  border-color: color-mix(in srgb, var(--surge-glow) 40%, transparent);
+  box-shadow: 0 14px 36px -22px color-mix(in srgb, var(--surge-accent) 45%, transparent);
+}
+
+.surge-faq summary {
+  list-style: none;
+}
+
+.surge-faq summary::-webkit-details-marker {
+  display: none;
+}
+
+.surge-faq details[open] .surge-faq-chevron {
+  transform: rotate(180deg);
+}
+
+/* Form Input Dark Glass Focus */
+.surge-input {
+  background: rgba(8, 13, 25, 0.88);
+  border: 1px solid rgba(148, 163, 184, 0.18);
+  color: var(--surge-text-1);
+  transition: border-color 180ms ease, box-shadow 180ms ease;
+}
+
+.surge-input:focus,
+.surge-input:focus-within {
+  outline: none;
+  border-color: color-mix(in srgb, var(--surge-glow) 60%, transparent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--surge-accent) 22%, transparent);
+}
+
+/* Novinzo category dropdown harmonization */
+.surge-category-wrap nz-categories-dropdown {
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.surge-category-wrap select {
+  max-width: 100%;
+  background: transparent;
+  color: var(--surge-text-1);
+  text-overflow: ellipsis;
+  color-scheme: dark;
+}
+
+.surge-category-wrap select option {
+  background: #0b101d;
+  color: #f1f5f9;
+}
+
+/*
+ * Store-authored Markdown (`| markdown`: product descriptions, policies).
  */
 .markdown-content {
   overflow-wrap: anywhere;
@@ -154,6 +583,7 @@
   margin-top: 0.75em;
 }
 .markdown-content :is(h1, h2, h3, h4, h5, h6) {
+  color: #f1f5f9;
   font-weight: 600;
   line-height: 1.3;
 }
@@ -167,11 +597,16 @@
   font-size: 1.125em;
 }
 .markdown-content :is(strong, th) {
+  color: #f8fafc;
   font-weight: 600;
 }
 .markdown-content a {
+  color: #7dd3fc;
   text-decoration: underline;
   text-underline-offset: 2px;
+}
+.markdown-content a:hover {
+  color: #bae6fd;
 }
 .markdown-content ul {
   list-style: disc;
@@ -182,20 +617,362 @@
   padding-inline-start: 1.25em;
 }
 .markdown-content blockquote {
-  border-inline-start: 2px solid currentColor;
-  padding-inline-start: 0.75em;
+  border-inline-start: 2px solid var(--surge-glow);
+  padding-inline-start: 0.85em;
+  color: #cbd5e1;
 }
 .markdown-content :is(code, pre) {
   font-family: var(--font-mono);
 }
+.markdown-content code {
+  background: rgba(56, 189, 248, 0.1);
+  border: 1px solid rgba(56, 189, 248, 0.2);
+  border-radius: 0.375rem;
+  padding: 0.1em 0.38em;
+  font-size: 0.9em;
+  color: #bae6fd;
+}
 .markdown-content pre {
+  background: rgba(5, 9, 18, 0.92);
+  border: 1px solid rgba(56, 189, 248, 0.18);
+  border-radius: 0.75rem;
+  padding: 0.9rem 1rem;
   overflow-x: auto;
 }
+.markdown-content pre code {
+  background: none;
+  border: 0;
+  padding: 0;
+}
 .markdown-content :is(th, td) {
-  padding: 0.25em 0.75em 0.25em 0;
+  padding: 0.35em 0.85em 0.35em 0;
   text-align: start;
+  border-bottom: 1px solid rgba(148, 163, 184, 0.12);
 }
 .markdown-content img {
   max-width: 100%;
   height: auto;
+  border-radius: 0.75rem;
 }
+
+/*
+ * Language selector dropdown menu
+ */
+.surge-lang-menu {
+  background: linear-gradient(180deg, rgba(14, 22, 40, 0.97), rgba(8, 13, 25, 0.98));
+  border: 1px solid rgba(56, 189, 248, 0.24);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    0 20px 44px -14px rgba(0, 0, 0, 0.85),
+    0 0 24px -10px color-mix(in srgb, var(--surge-accent) 42%, transparent);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+}
+
+.surge-lang-option[aria-current="true"] {
+  background: color-mix(in srgb, var(--surge-accent) 22%, transparent);
+  color: #fff;
+}
+
+/* Theme toggle icon visibility */
+.surge-icon-moon {
+  display: none;
+}
+html[data-theme="light"] .surge-icon-sun {
+  display: none;
+}
+html[data-theme="light"] .surge-icon-moon {
+  display: block;
+}
+
+/*
+ * Light Mode (`html[data-theme="light"]`) — crisp icy tech-light gaming aesthetic
+ */
+html[data-theme="light"] {
+  --surge-line: rgba(37, 99, 235, 0.16);
+  --surge-line-strong: rgba(37, 99, 235, 0.42);
+  --surge-text-1: #0f172a;
+  --surge-text-2: #334155;
+  --surge-text-3: #64748b;
+  --color-price: #1d4ed8;
+  background-color: #f2f6fc;
+  color: #0f172a;
+  color-scheme: light;
+}
+
+html[data-theme="light"] body,
+html[data-theme="light"] .surge-backdrop {
+  background-color: #f2f6fc;
+  background-image:
+    radial-gradient(60% 48% at 50% -10%, rgba(59, 130, 246, 0.18), transparent 68%),
+    radial-gradient(38% 36% at 86% 12%, rgba(56, 189, 248, 0.16), transparent 72%),
+    radial-gradient(34% 30% at 12% 24%, rgba(37, 99, 235, 0.1), transparent 74%),
+    linear-gradient(180deg, #eef4fc 0%, #f4f8fd 55%, #eaf1fa 100%);
+  color: #0f172a;
+}
+
+html[data-theme="light"] .surge-stars {
+  opacity: 0;
+}
+
+html[data-theme="light"] .surge-grid-bg {
+  background-image:
+    linear-gradient(to right, rgba(37, 99, 235, 0.08) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(37, 99, 235, 0.08) 1px, transparent 1px);
+}
+
+html[data-theme="light"] .surge-orb-primary {
+  opacity: 0.35;
+}
+
+html[data-theme="light"] .surge-orb-cyan {
+  opacity: 0.3;
+}
+
+html[data-theme="light"] .surge-announcement {
+  background:
+    radial-gradient(60% 180% at 50% 0%, rgba(59, 130, 246, 0.14), transparent 65%),
+    linear-gradient(90deg, #e7f0fd 0%, #dceaff 50%, #e7f0fd 100%);
+  border-bottom-color: rgba(37, 99, 235, 0.18);
+  color: #1e293b;
+}
+
+html[data-theme="light"] .surge-announcement .text-slate-200 {
+  color: #1e293b;
+}
+
+html[data-theme="light"] .surge-announcement .text-sky-300,
+html[data-theme="light"] .surge-announcement .text-sky-200 {
+  color: #1d4ed8;
+}
+
+html[data-theme="light"] .surge-navbar {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.86), rgba(244, 248, 255, 0.88));
+  border-color: rgba(37, 99, 235, 0.16);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.9),
+    0 12px 32px -18px rgba(15, 23, 42, 0.18),
+    0 0 24px -18px rgba(37, 99, 235, 0.35);
+}
+
+html[data-theme="light"] .surge-navbar[data-scrolled="true"] {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.96), rgba(246, 250, 255, 0.97));
+  border-color: rgba(37, 99, 235, 0.28);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.95),
+    0 16px 36px -18px rgba(15, 23, 42, 0.24);
+}
+
+html[data-theme="light"] .surge-lang-menu {
+  background: rgba(255, 255, 255, 0.98);
+  border-color: rgba(37, 99, 235, 0.2);
+  box-shadow: 0 18px 40px -16px rgba(15, 23, 42, 0.22);
+}
+
+html[data-theme="light"] .surge-lang-option {
+  color: #1e293b;
+}
+
+html[data-theme="light"] .surge-lang-option:hover {
+  background: rgba(37, 99, 235, 0.08);
+  color: #0f172a;
+}
+
+html[data-theme="light"] .surge-lang-option[aria-current="true"] {
+  background: rgba(37, 99, 235, 0.14);
+  color: #1d4ed8;
+}
+
+html[data-theme="light"] .surge-panel {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.88), rgba(246, 250, 255, 0.94));
+  border-color: rgba(37, 99, 235, 0.14);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.9),
+    0 22px 54px -28px rgba(15, 23, 42, 0.18);
+}
+
+html[data-theme="light"] .surge-card {
+  background: linear-gradient(180deg, #ffffff 0%, #f8fbff 100%);
+  border-color: rgba(37, 99, 235, 0.15);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 1),
+    0 10px 26px -18px rgba(15, 23, 42, 0.22);
+}
+
+html[data-theme="light"] .surge-card:hover {
+  border-color: rgba(37, 99, 235, 0.45);
+  box-shadow:
+    0 18px 36px -16px rgba(37, 99, 235, 0.28),
+    0 0 22px -12px rgba(56, 189, 248, 0.35);
+}
+
+html[data-theme="light"] .surge-holo-card {
+  background: linear-gradient(160deg, #ffffff 0%, #f3f7fe 100%);
+  border-color: rgba(37, 99, 235, 0.2);
+  box-shadow: 0 22px 54px -24px rgba(15, 23, 42, 0.2);
+}
+
+html[data-theme="light"] .surge-promo-banner {
+  background:
+    radial-gradient(60% 150% at 50% 100%, rgba(59, 130, 246, 0.2), transparent 64%),
+    linear-gradient(110deg, #e7f0ff 0%, #dceaff 52%, #edf4ff 100%);
+  border-color: rgba(37, 99, 235, 0.28);
+  box-shadow: 0 20px 46px -24px rgba(37, 99, 235, 0.3);
+}
+
+html[data-theme="light"] .surge-btn-glass {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.92), rgba(241, 245, 252, 0.95));
+  color: #1e293b;
+  border-color: rgba(15, 23, 42, 0.14);
+  box-shadow: 0 2px 8px -4px rgba(15, 23, 42, 0.12);
+}
+
+html[data-theme="light"] .surge-btn-glass:hover:not(:disabled) {
+  background: #ffffff;
+  border-color: rgba(37, 99, 235, 0.42);
+  color: #0f172a;
+}
+
+html[data-theme="light"] .surge-input {
+  background: #ffffff;
+  border-color: rgba(15, 23, 42, 0.16);
+  color: #0f172a;
+}
+
+html[data-theme="light"] .surge-input input {
+  color: #0f172a;
+}
+
+html[data-theme="light"] .surge-input input::placeholder {
+  color: #64748b;
+}
+
+html[data-theme="light"] .surge-category-wrap select {
+  color: #0f172a;
+  color-scheme: light;
+}
+
+html[data-theme="light"] .surge-category-wrap select option {
+  background: #ffffff;
+  color: #0f172a;
+}
+
+html[data-theme="light"] .surge-faq details {
+  background: linear-gradient(180deg, #ffffff, #f8fbff);
+  border-color: rgba(37, 99, 235, 0.14);
+}
+
+html[data-theme="light"] .surge-footer {
+  background:
+    radial-gradient(60% 100% at 50% 0%, rgba(59, 130, 246, 0.1), transparent 70%),
+    linear-gradient(180deg, #eaf1fb, #e2ebf8);
+  border-top-color: rgba(37, 99, 235, 0.18);
+}
+
+html[data-theme="light"] .surge-glow-text {
+  text-shadow: none;
+}
+
+html[data-theme="light"] .surge-gradient-text {
+  background: linear-gradient(100deg, #1d4ed8 0%, #2563eb 55%, #0284c7 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* Light-mode text contrast adjustments */
+html[data-theme="light"] .text-white:not(.surge-btn-primary):not(.surge-btn-primary *):not(.surge-badge-limited):not(.surge-badge-new):not(.surge-badge-best) {
+  color: #0f172a;
+}
+html[data-theme="light"] .text-slate-100,
+html[data-theme="light"] .text-slate-200 {
+  color: #1e293b;
+}
+html[data-theme="light"] .text-slate-300,
+html[data-theme="light"] .text-slate-300\/85 {
+  color: #334155;
+}
+html[data-theme="light"] .text-slate-400 {
+  color: #475569;
+}
+html[data-theme="light"] .text-slate-500 {
+  color: #64748b;
+}
+html[data-theme="light"] .text-sky-200,
+html[data-theme="light"] .text-sky-300,
+html[data-theme="light"] .text-sky-300\/80,
+html[data-theme="light"] .text-sky-300\/85,
+html[data-theme="light"] .text-sky-400 {
+  color: #1d4ed8;
+}
+html[data-theme="light"] .text-emerald-400,
+html[data-theme="light"] .text-emerald-300 {
+  color: #047857;
+}
+html[data-theme="light"] .border-white\/\[0\.07\],
+html[data-theme="light"] .border-white\/10 {
+  border-color: rgba(15, 23, 42, 0.1);
+}
+html[data-theme="light"] .bg-well {
+  background-color: #e2eaf6;
+}
+html[data-theme="light"] .bg-\[\#070c18\]\/80 {
+  background-color: rgba(241, 245, 253, 0.92);
+}
+html[data-theme="light"] .from-\[\#0b111e\] {
+  --tw-gradient-from: rgba(15, 23, 42, 0.25);
+}
+html[data-theme="light"] .via-\[\#0b111e\]\/45 {
+  --tw-gradient-via: rgba(15, 23, 42, 0.08);
+}
+html[data-theme="light"] .surge-card .media-placeholder {
+  background: linear-gradient(135deg, #dce9fc 0%, #eaf2ff 50%, #f5f9ff 100%);
+  color: #1d4ed8;
+}
+html[data-theme="light"] .surge-card .media-placeholder span {
+  color: #3b5998;
+}
+html[data-theme="light"] .surge-pill-blue {
+  background: rgba(37, 99, 235, 0.12);
+  border-color: rgba(37, 99, 235, 0.35);
+  color: #1d4ed8;
+  box-shadow: none;
+}
+html[data-theme="light"] .surge-pill-online {
+  background: rgba(220, 252, 231, 0.92);
+  border-color: rgba(22, 163, 74, 0.45);
+  color: #15803d;
+  box-shadow: none;
+}
+html[data-theme="light"] .markdown-content :is(h1, h2, h3, h4, h5, h6, strong, th) {
+  color: #0f172a;
+}
+html[data-theme="light"] .markdown-content a {
+  color: #1d4ed8;
+}
+html[data-theme="light"] .markdown-content code {
+  background: rgba(37, 99, 235, 0.09);
+  border-color: rgba(37, 99, 235, 0.2);
+  color: #1e40af;
+}
+html[data-theme="light"] .markdown-content pre {
+  background: #eff4fc;
+  border-color: rgba(37, 99, 235, 0.18);
+}
+html[data-theme="light"] .surge-navbar a:hover,
+html[data-theme="light"] .surge-navbar button:hover {
+  color: #0f172a;
+}
+html[data-theme="light"] .surge-btn-primary,
+html[data-theme="light"] .surge-btn-primary * {
+  color: #ffffff;
+}
+html[data-theme="light"] .surge-navbar .surge-btn-primary:hover {
+  color: #ffffff;
+}
+html[data-theme="light"] .surge-badge-limited,
+html[data-theme="light"] .surge-badge-new,
+html[data-theme="light"] .surge-badge-best {
+  color: #ffffff;
+}
+

@@ -1,37 +1,61 @@
 {%- comment -%}
-  Product card. Caller passes `product: product`, and `hidden: true` for a card
-  that is not shown, so its image loads lazily and leaves the page's eager
-  image slots to the cards on screen. The image's `sizes` follows the home grid:
-  one column below 580px, two below 900px, three above, and the container stops
-  growing at 1536px.
-  Fields: name, urlSlug, description, firstImageUrl, lowestVariantPrice (from StorefrontProductList).
+  Gaming-style software license product card.
+  Caller passes `product: product`, and `hidden: true` for cards hidden by category filter.
 {%- endcomment -%}
 <a
   href="/products/{{ product.urlSlug }}"
-  class="flex shadow-lg flex-col h-full cursor-pointer bg-card/70 rounded-3xl overflow-hidden transition duration-200 hover:-translate-y-0.5"
+  class="surge-card group flex flex-col h-full rounded-[20px] overflow-hidden cursor-pointer"
 >
-  <div class="flex items-start justify-between gap-3 px-5 pt-5 pb-4">
-    <div class="flex-1 min-w-0">
-      <h3 class="text-sm font-semibold text-white/90 truncate">{{ product.name }}</h3>
-      {% if product.lowestVariantPrice %}
-        <p class="text-xs text-white/50">
-          Starting from
-          <span class="text-price text-base font-semibold font-mono">
-            {{- product.lowestVariantPrice | money -}}
-          </span>
-        </p>
-      {% endif %}
-      <div class="w-full h-0.5 rounded-full my-4 bg-white/50 mask-r-from-50%"></div>
-      {% if product.description %}
-        <p class="text-xs text-white/50 leading-normal line-clamp-2">{{ product.description | markdown | strip_html | truncate: 80 }}</p>
-      {% endif %}
-    </div>
-  </div>
-  <div class="mx-3 mb-3 rounded-2xl overflow-hidden shadow-lg bg-well aspect-[4/3] shrink-0">
+  <div class="relative aspect-[16/10] w-full overflow-hidden bg-well shrink-0">
     {% if product.firstImageUrl %}
-      {{ product.firstImageUrl | image_tag: alt: product.name, class: 'size-full object-cover', widths: '320, 480, 600, 900, 1200', sizes: '(min-width: 1536px) 410px, (min-width: 900px) 30vw, (min-width: 580px) 45vw, 100vw', lazy: hidden }}
+      {{ product.firstImageUrl | image_tag: alt: product.name, class: 'surge-card-img size-full object-cover', widths: '320, 480, 600, 900, 1200', sizes: '(min-width: 1280px) 380px, (min-width: 900px) 31vw, (min-width: 600px) 46vw, 100vw', lazy: hidden }}
     {% else %}
       {% render 'product-placeholder' %}
     {% endif %}
+
+    <div class="pointer-events-none absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-[#0b111e] via-[#0b111e]/45 to-transparent"></div>
+
+    <div class="absolute top-3 inset-x-3 flex items-center justify-between gap-2">
+      {% render 'product-badge', product: product, fallback_label: 'Digital', settings: settings %}
+      {% if settings.status_badge_text != blank %}
+        <span class="surge-pill-online inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.08em]">
+          <span class="size-1.5 rounded-full surge-dot-live" aria-hidden="true"></span>
+          {{ settings.status_badge_text }}
+        </span>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="flex flex-1 flex-col justify-between gap-5 p-5">
+    <div class="min-w-0">
+      <h3 class="text-base font-bold text-white tracking-tight truncate group-hover:text-sky-200 transition-colors">
+        {{ product.name }}
+      </h3>
+      {% if product.description %}
+        <p class="mt-2 text-xs text-slate-400 leading-relaxed line-clamp-2">
+          {{ product.description | markdown | strip_html | truncate: 95 }}
+        </p>
+      {% endif %}
+    </div>
+
+    <div class="flex items-end justify-between gap-3 pt-4 border-t border-white/[0.07]">
+      <div class="min-w-0">
+        {% if product.lowestVariantPrice %}
+          <p data-i18n="starting_from" class="text-[10px] font-semibold uppercase tracking-[0.1em] text-slate-500">Starting from</p>
+          <p class="text-price surge-glow-text text-lg font-bold font-mono leading-tight mt-0.5">
+            {{- product.lowestVariantPrice | money -}}
+          </p>
+        {% else %}
+          <p class="text-xs font-medium text-slate-400">View options</p>
+        {% endif %}
+      </div>
+
+      <span class="surge-btn-primary inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-bold uppercase tracking-[0.05em] shrink-0">
+        <span data-i18n="buy_now">Buy Now</span>
+        <svg class="size-3.5 transition-transform group-hover:translate-x-0.5" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+          <path d="M3 8h10m0 0-3.5-3.5M13 8l-3.5 3.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </span>
+    </div>
   </div>
 </a>
