@@ -118,6 +118,60 @@
         </fieldset>
       {% endif %}
 
+      {% if product.variants.size > 0 %}
+        {%- comment -%}
+          Native quantity backing store read by Novinzo's cart script:
+          [data-quantity-for="<variant.id>"] -> input[type="radio"]:checked.
+          Our visible sleek - / + stepper below syncs these radios automatically.
+        {%- endcomment -%}
+        <div hidden data-quantity-backing>
+          {% for variant in product.variants %}
+            <div data-quantity-for="{{ variant.id }}">
+              {% for q in (1..20) %}
+                <input
+                  type="radio"
+                  name="qty-{{ product.id }}-{{ variant.id }}"
+                  value="{{ q }}"
+                  {% if q == 1 %}checked{% endif %}
+                >
+              {% endfor %}
+            </div>
+          {% endfor %}
+        </div>
+
+        <div class="flex items-center justify-between gap-4 rounded-xl border border-white/10 bg-[#070c18]/80 px-4 py-2.5">
+          <div class="flex items-center gap-2 min-w-0">
+            <span data-i18n="quantity_label" class="text-xs font-semibold uppercase tracking-[0.1em] text-slate-300">Quantity</span>
+            <span data-chosen-quantity class="text-xs font-mono font-bold text-sky-300"></span>
+          </div>
+          <div class="flex items-center gap-2 shrink-0" data-qty-stepper>
+            <button
+              type="button"
+              data-qty-dec
+              aria-label="Decrease quantity"
+              class="surge-btn-glass cursor-pointer flex items-center justify-center size-9 rounded-lg text-base font-bold text-slate-200 disabled:opacity-40 disabled:cursor-not-allowed"
+            >
+              −
+            </button>
+            <span
+              data-qty-value
+              aria-live="polite"
+              class="min-w-8 text-center font-mono text-sm font-bold text-white select-none"
+            >
+              1
+            </span>
+            <button
+              type="button"
+              data-qty-inc
+              aria-label="Increase quantity"
+              class="surge-btn-glass cursor-pointer flex items-center justify-center size-9 rounded-lg text-base font-bold text-slate-200 disabled:opacity-40 disabled:cursor-not-allowed"
+            >
+              +
+            </button>
+          </div>
+        </div>
+      {% endif %}
+
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
         <button
           type="button"
