@@ -39,15 +39,14 @@
       data-image-url="{{ product.images.first.url }}"
     >
       <div>
-        <div class="flex flex-wrap items-center gap-2 mb-3">
-          {% render 'product-badge', product: product, fallback_label: 'Digital Product', settings: settings %}
-          {% if settings.status_badge_text != blank %}
+        {% if settings.status_badge_text != blank %}
+          <div class="flex flex-wrap items-center gap-2 mb-3">
             <span class="surge-pill-online inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.08em]">
               <span class="size-1.5 rounded-full surge-dot-live" aria-hidden="true"></span>
               {{ settings.status_badge_text }}
             </span>
-          {% endif %}
-        </div>
+          </div>
+        {% endif %}
         <h1 class="text-2xl sm:text-3xl font-bold text-white tracking-tight">{{ product.name }}</h1>
         {% if product.lowestVariantPrice %}
           <p class="text-xs sm:text-sm text-slate-400 mt-2">
