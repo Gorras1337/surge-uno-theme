@@ -481,6 +481,35 @@
     0 0 55px -16px color-mix(in srgb, var(--surge-accent) 55%, transparent);
 }
 
+/* Frameless floating transparent PNG hero visual with silhouette neon glow */
+.surge-hero-float {
+  filter:
+    drop-shadow(0 18px 34px color-mix(in srgb, var(--surge-glow) 30%, transparent))
+    drop-shadow(0 10px 22px rgba(0, 0, 0, 0.55));
+  animation: surge-hero-bob 5.5s ease-in-out infinite;
+}
+
+html[data-theme="light"] .surge-hero-float {
+  filter:
+    drop-shadow(0 18px 30px rgba(37, 99, 235, 0.18))
+    drop-shadow(0 10px 18px rgba(15, 23, 42, 0.14));
+}
+
+@keyframes surge-hero-bob {
+  0%, 100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-10px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .surge-hero-float {
+    animation: none;
+  }
+}
+
 /* Footer top neon horizon line */
 .surge-footer {
   position: relative;
