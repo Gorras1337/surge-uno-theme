@@ -90,14 +90,32 @@
         </div>
       </div>
 
-      {%- comment -%} Optional Floating Hero Image (transparent PNG with no box/frame) {%- endcomment -%}
+      {%- comment -%} Optional Floating Hero Image with optional ESP / bounding-box overlay {%- endcomment -%}
       {% if settings.hero_image %}
-        <div class="lg:col-span-5 flex justify-center lg:justify-end">
-          <img
-            src="{{ settings.hero_image | image_url: width: 1000 }}"
-            alt="{{ store.name }}"
-            class="surge-hero-float w-full max-w-[420px] lg:max-w-[520px] h-auto object-contain select-none pointer-events-none"
-          >
+        <div class="lg:col-span-5 flex justify-center lg:justify-end pt-6 lg:pt-0">
+          {% if settings.show_hero_esp_frame %}
+            <div class="surge-esp-wrap relative inline-flex items-end justify-center max-w-[360px] lg:max-w-[400px] w-full">
+              {% if settings.hero_esp_label != blank %}
+                <span class="surge-esp-label">{{ settings.hero_esp_label }}</span>
+              {% endif %}
+              <div class="surge-esp-box relative w-full flex items-end justify-center pt-3 px-2 pb-0 overflow-visible">
+                <img
+                  src="{{ settings.hero_image | image_url: width: 900 }}"
+                  alt="{{ store.name }}"
+                  class="surge-esp-img w-full max-h-[540px] h-auto object-contain object-bottom select-none pointer-events-none"
+                >
+              </div>
+              <div class="surge-esp-hp" aria-hidden="true">
+                <span class="surge-esp-hp-fill"></span>
+              </div>
+            </div>
+          {% else %}
+            <img
+              src="{{ settings.hero_image | image_url: width: 1000 }}"
+              alt="{{ store.name }}"
+              class="surge-hero-float w-full max-w-[420px] lg:max-w-[520px] h-auto object-contain select-none pointer-events-none"
+            >
+          {% endif %}
         </div>
       {% endif %}
     </div>
