@@ -16,7 +16,7 @@
     <div class="pointer-events-none absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-[#0b111e] via-[#0b111e]/45 to-transparent"></div>
 
     <div class="absolute top-3 inset-x-3 flex items-center justify-between gap-2">
-      {% render 'product-badge', product: product, fallback_label: 'Digital', settings: settings %}
+      <div>{% render 'product-badge', product: product, settings: settings %}</div>
       {% if settings.status_badge_text != blank %}
         <span class="surge-pill-online inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.08em]">
           <span class="size-1.5 rounded-full surge-dot-live" aria-hidden="true"></span>
