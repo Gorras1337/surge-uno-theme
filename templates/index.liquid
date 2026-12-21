@@ -90,16 +90,14 @@
         </div>
       </div>
 
-      {%- comment -%} Optional Hero Image (shown only when uploaded in Theme settings) {%- endcomment -%}
+      {%- comment -%} Optional Floating Hero Image (transparent PNG with no box/frame) {%- endcomment -%}
       {% if settings.hero_image %}
-        <div class="lg:col-span-5 hidden lg:flex justify-end">
-          <div class="surge-holo-card w-full max-w-[440px] rounded-[24px] p-3 overflow-hidden">
-            <img
-              src="{{ settings.hero_image | image_url: width: 900 }}"
-              alt="{{ store.name }}"
-              class="w-full h-auto rounded-[18px] object-cover"
-            >
-          </div>
+        <div class="lg:col-span-5 flex justify-center lg:justify-end">
+          <img
+            src="{{ settings.hero_image | image_url: width: 1000 }}"
+            alt="{{ store.name }}"
+            class="surge-hero-float w-full max-w-[420px] lg:max-w-[520px] h-auto object-contain select-none pointer-events-none"
+          >
         </div>
       {% endif %}
     </div>
