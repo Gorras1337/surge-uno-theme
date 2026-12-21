@@ -976,3 +976,141 @@ html[data-theme="light"] .surge-badge-best {
   color: #ffffff;
 }
 
+/*
+ * Novinzo Built-in Components Styling (Checkout, Login, Orders, Subscriptions, 404, Error)
+ * Maps Novinzo's Light DOM CSS custom properties (`--nz-*`) and `data-nz-part` hooks
+ * to Surge.uno's dark obsidian + electric blue gaming palette (and Light Mode when selected).
+ */
+:is(nz-login-form, nz-checkout-form, nz-orders-list, nz-order-detail, nz-subscriptions, nz-cart-drawer, error-page) {
+  --nz-page: transparent;
+  --nz-ink: #f1f5f9;
+  --nz-surface: #0d1527;
+  --nz-field: #070d1c;
+  --nz-accent: var(--surge-accent, #3b82f6);
+  --nz-on-accent: #ffffff;
+  --nz-focus: var(--surge-glow, #38bdf8);
+  --color-black: #f1f5f9;
+  background: transparent !important;
+  color: #f1f5f9;
+}
+
+.surge-nz-body [data-nz-part="card"],
+.surge-nz-body .nz-surface {
+  background: linear-gradient(180deg, rgba(16, 25, 45, 0.92), rgba(10, 16, 30, 0.96)) !important;
+  border: 1px solid rgba(56, 189, 248, 0.2) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    0 24px 60px -22px rgba(0, 0, 0, 0.92),
+    0 0 36px -18px color-mix(in srgb, var(--surge-accent) 48%, transparent) !important;
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+}
+
+.surge-nz-body [data-nz-part="field"],
+.surge-nz-body .nz-field {
+  background-color: rgba(6, 11, 22, 0.92) !important;
+  border: 1px solid rgba(148, 163, 184, 0.2) !important;
+  color: #f1f5f9 !important;
+  color-scheme: dark;
+}
+
+.surge-nz-body [data-nz-part="field"]::placeholder,
+.surge-nz-body .nz-field::placeholder {
+  color: #8798b4 !important;
+}
+
+.surge-nz-body [data-nz-part="field"]:focus,
+.surge-nz-body .nz-field:focus {
+  border-color: color-mix(in srgb, var(--surge-glow) 65%, transparent) !important;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--surge-accent) 25%, transparent) !important;
+}
+
+.surge-nz-body [data-nz-part="button"][data-variant="primary"],
+.surge-nz-body .nz-accent {
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--surge-glow) 80%, var(--surge-accent)) 0%,
+    var(--surge-accent) 55%,
+    color-mix(in srgb, var(--surge-accent) 78%, #0c1f4d) 100%
+  ) !important;
+  color: #ffffff !important;
+  border: 1px solid rgba(186, 230, 253, 0.34) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.3),
+    0 10px 24px -8px color-mix(in srgb, var(--surge-accent) 75%, transparent) !important;
+}
+
+.surge-nz-body [data-nz-part="button"][data-variant="primary"]:disabled,
+.surge-nz-body .nz-accent:disabled {
+  opacity: 0.55 !important;
+}
+
+/* Keep Novinzo's light/dark SVG icons crisp on dark cards */
+.surge-nz-body img[src*="novinzo.svg"] {
+  filter: none !important;
+}
+.surge-nz-body [data-nz-part="heading"] img {
+  filter: brightness(0) invert(1) opacity(0.9);
+}
+
+/* Light-mode overrides for Novinzo built-in pages (when user toggles Sun/Moon) */
+html[data-theme="light"] :is(nz-login-form, nz-checkout-form, nz-orders-list, nz-order-detail, nz-subscriptions, nz-cart-drawer, error-page) {
+  --nz-page: transparent;
+  --nz-ink: #0f172a;
+  --nz-surface: #ffffff;
+  --nz-field: #f8fafc;
+  --nz-accent: #2563eb;
+  --nz-on-accent: #ffffff;
+  --nz-focus: #3b82f6;
+  --color-black: #0f172a;
+  color: #0f172a;
+}
+
+html[data-theme="light"] .surge-nz-body [data-nz-part="card"],
+html[data-theme="light"] .surge-nz-body .nz-surface {
+  background: rgba(255, 255, 255, 0.94) !important;
+  border-color: rgba(37, 99, 235, 0.16) !important;
+  box-shadow: 0 18px 44px -20px rgba(15, 23, 42, 0.16) !important;
+}
+
+html[data-theme="light"] .surge-nz-body [data-nz-part="field"],
+html[data-theme="light"] .surge-nz-body .nz-field {
+  background-color: #f8fafc !important;
+  border-color: rgba(15, 23, 42, 0.16) !important;
+  color: #0f172a !important;
+  color-scheme: light;
+}
+
+html[data-theme="light"] .surge-nz-body [data-nz-part="field"]::placeholder,
+html[data-theme="light"] .surge-nz-body .nz-field::placeholder {
+  color: #64748b !important;
+}
+
+html[data-theme="light"] .surge-nz-body img[src*="novinzo.svg"] {
+  filter: invert(1) !important;
+}
+
+html[data-theme="light"] .surge-nz-body [data-nz-part="heading"] img {
+  filter: none;
+}
+
+/* Also harmonize the cart drawer when opened from the dark storefront */
+nz-cart-drawer {
+  --nz-surface: #0b1222;
+  --nz-ink: #f1f5f9;
+  --nz-field: #070d1c;
+  --nz-accent: var(--surge-accent, #3b82f6);
+  --nz-on-accent: #ffffff;
+  --color-black: #f1f5f9;
+}
+
+html[data-theme="light"] nz-cart-drawer {
+  --nz-surface: #ffffff;
+  --nz-ink: #0f172a;
+  --nz-field: #f8fafc;
+  --nz-accent: #2563eb;
+  --nz-on-accent: #ffffff;
+  --color-black: #0f172a;
+}
+
+
