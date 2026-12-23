@@ -10,7 +10,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <script src="{{ 'theme-init.js' | asset_url }}"></script>
     <meta name="description" content="{{ store.name }}">
-    <meta name="theme-color" content="#070a12">
+    <meta name="theme-color" content="{{ settings.accent_color | default: '#3b82f6' }}">
     <title>{{ store.name }}</title>
     {%- if store.logoImageUrl %}
     <link rel="icon" href="{{ store.logoImageUrl | image_url: width: 64 }}">
