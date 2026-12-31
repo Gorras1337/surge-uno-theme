@@ -8,7 +8,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <script src="{{ 'theme-init.js' | asset_url }}"></script>
-    {% render 'seo-head' %}
+    {% render 'seo-head', store: store, settings: settings, product: product %}
     <meta name="theme-color" content="{{ settings.accent_color | default: '#3b82f6' }}">
     {%- if store.logoImageUrl %}
     <link rel="icon" href="{{ store.logoImageUrl | image_url: width: 64 }}">
