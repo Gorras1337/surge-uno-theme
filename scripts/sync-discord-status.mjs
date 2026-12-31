@@ -10,49 +10,68 @@ const data = JSON.parse(fs.readFileSync(statusPath, "utf8"));
 const products = Array.isArray(data.products) ? data.products : [];
 
 const STATUS_META = {
-  online: { label: "ONLINE", emoji: "🟢" },
-  updating: { label: "UPDATING", emoji: "🟡" },
-  offline: { label: "OFFLINE", emoji: "🔴" },
+  online: { label: "Online", emoji: "🟢" },
+  updating: { label: "Updating", emoji: "🟡" },
+  offline: { label: "Offline", emoji: "🔴" },
 };
 
-let onlineCount = 0;
 let updatingCount = 0;
 let offlineCount = 0;
 
-const lines = products.map((p) => {
+// Group products by game while preserving order
+const groupOrder = [];
+const groups = new Map();
+
+for (const p of products) {
   const key = String(p.status || "online").toLowerCase();
   const meta = STATUS_META[key] || STATUS_META.online;
   if (key === "offline") offlineCount++;
   else if (key === "updating") updatingCount++;
-  else onlineCount++;
 
-  const note = p.note ? ` — *${String(p.note).trim()}*` : "";
-  const url = p.slug ? `https://surge.uno/products/${p.slug}` : "https://surge.uno/#products";
-  return `${meta.emoji} **[${p.name}](${url})**\n┗ \`${meta.label}\`${note}`;
-});
-
-// Electric blue when all online, amber when updating, rose when any offline
-let embedColor = 0x3b82f6;
-let summary = "All systems operational";
-if (offlineCount > 0) {
-  embedColor = 0xf43f5e;
-  summary = `${offlineCount} offline · ${updatingCount} updating · ${onlineCount} online`;
-} else if (updatingCount > 0) {
-  embedColor = 0xf59e0b;
-  summary = `${updatingCount} updating · ${onlineCount} online`;
+  const groupName = p.group || "Other";
+  if (!groups.has(groupName)) {
+    groups.set(groupName, []);
+    groupOrder.push(groupName);
+  }
+  const extraNote =
+    p.note && String(p.note).trim().toLowerCase() !== meta.label.toLowerCase()
+      ? ` (${String(p.note).trim()})`
+      : "";
+  groups.get(groupName).push(`${meta.emoji} **${p.name}** — ${meta.label}${extraNote}`);
 }
 
+const sections = groupOrder.map((gName) => {
+  return `🎮 **${gName}**\n${groups.get(gName).join("\n")}`;
+});
+
+const guide = [
+  "---",
+  "**Status Guide:**",
+  "🟢 **Online / Undetected**",
+  "🟡 **Updating / Testing**",
+  "🔴 **Offline / Detected**",
+].join("\n");
+
+// Bright electric cyan-blue (#00a8fc) matching Surge.uno screenshot,
+// switching to amber if any updating or rose if any offline.
+let embedColor = 0x00a8fc;
+if (offlineCount > 0) embedColor = 0xf43f5e;
+else if (updatingCount > 0) embedColor = 0xf59e0b;
+
+const AVATAR_URL = "https://surge.uno/theme/assets/status-avatar.jpg";
+const BANNER_URL = "https://surge.uno/theme/assets/status-banner.jpg";
+
 const payload = {
+  username: "Surge.uno",
+  avatar_url: AVATAR_URL,
   embeds: [
     {
-      title: `⚡ ${data.store || "Surge.uno"} — Live Product Status`,
-      url: "https://surge.uno/#status",
+      title: "Software Status",
       color: embedColor,
-      description: `**${summary}**\n\n${lines.join("\n\n")}`,
-      footer: {
-        text: "surge.uno • Synced automatically with the store",
+      description: `${sections.join("\n\n")}\n${guide}`,
+      image: {
+        url: BANNER_URL,
       },
-      timestamp: new Date().toISOString(),
     },
   ],
 };
@@ -72,10 +91,11 @@ const cleanBase = webhookUrl.split("?")[0];
 async function send() {
   if (messageId) {
     const editUrl = `${cleanBase}/messages/${encodeURIComponent(messageId)}`;
+    const editPayload = { embeds: payload.embeds };
     const res = await fetch(editUrl, {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(payload),
+      body: JSON.stringify(editPayload),
     });
     if (res.ok) {
       console.log(`Updated existing Discord status message (${messageId}).`);
@@ -98,7 +118,7 @@ async function send() {
   }
   const created = await res.json();
   console.log(`Posted new Discord status message! Message ID: ${created.id}`);
-  console.log("TIP: Save this ID as repository variable DISCORD_STATUS_MESSAGE_ID so future updates edit the same message instead of posting new ones.");
+  console.log("TIP: Save this ID as repository variable DISCORD_STATUS_MESSAGE_ID so future updates edit the same message.");
 }
 
 send().catch((err) => {
