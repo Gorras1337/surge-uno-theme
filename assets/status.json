@@ -1,36 +1,41 @@
 {
-  "store": "surge.uno",
-  "updated_at": "2026-12-31T02:40:00Z",
+  "store": "Surge.uno",
+  "updated_at": "2026-12-31T02:56:00Z",
   "products": [
     {
+      "group": "FiveM",
       "name": "FiveM External",
       "slug": "fivem-external",
       "status": "online",
-      "note": "Working & updated"
+      "note": "Online"
     },
     {
+      "group": "FiveM",
       "name": "FiveM Spoofer",
       "slug": "fivem-spoofer",
       "status": "online",
-      "note": "Working & updated"
+      "note": "Online"
     },
     {
+      "group": "FiveM",
       "name": "FiveM Ready",
       "slug": "fivem-ready",
       "status": "online",
       "note": "In stock"
     },
     {
+      "group": "Rob Run",
       "name": "Rob Run External",
       "slug": "robrun",
       "status": "online",
-      "note": "Working & updated"
+      "note": "Online"
     },
     {
+      "group": "CS2",
       "name": "CS2 Menu",
       "slug": "cs2",
       "status": "online",
-      "note": "Working & updated"
+      "note": "Online"
     }
   ]
 }
