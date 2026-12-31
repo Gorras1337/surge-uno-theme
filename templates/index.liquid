@@ -296,6 +296,51 @@
 </section>
 
 {%- comment -%}
+  === LIVE STATUS SECTION (Synced with assets/status.json & Discord webhook) ===
+{%- endcomment -%}
+{% if settings.show_status_section %}
+  <section id="status" class="mx-auto max-w-[1280px] px-4 sm:px-6 mt-20 scroll-mt-24" data-status-section data-status-url="{{ 'status.json' | asset_url }}">
+    <div class="surge-panel rounded-[26px] p-5 sm:p-7 lg:p-8">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-6 mb-6 border-b border-white/[0.07]">
+        <div>
+          <p data-i18n="status_eyebrow" class="text-[11px] font-bold uppercase tracking-[0.16em] text-sky-400 mb-1.5">Live Monitoring</p>
+          <h2 data-i18n="status_heading" class="text-xl sm:text-2xl font-bold text-white tracking-tight">Product Status</h2>
+        </div>
+        <div class="flex flex-wrap items-center gap-3">
+          <span
+            data-status-summary
+            class="surge-pill-online inline-flex items-center gap-2 rounded-full px-3.5 py-1.5 text-xs font-bold uppercase tracking-[0.06em]"
+          >
+            <span class="size-2 rounded-full surge-dot-live" data-status-summary-dot aria-hidden="true"></span>
+            <span data-status-summary-text data-i18n="status_all_online">All Online</span>
+          </span>
+          <span data-status-updated class="text-xs font-mono text-slate-500"></span>
+        </div>
+      </div>
+
+      <div data-status-list class="grid grid-cols-1 md:grid-cols-2 gap-3">
+        <div class="surge-status-row flex items-center justify-between gap-4 rounded-2xl px-5 py-4 text-sm text-slate-400">
+          <span data-i18n="status_loading">Loading live status...</span>
+        </div>
+      </div>
+
+      <div class="mt-5 pt-4 border-t border-white/[0.07] flex flex-wrap items-center justify-between gap-3 text-xs text-slate-500">
+        <div class="flex flex-wrap items-center gap-4">
+          <span class="inline-flex items-center gap-1.5"><span class="size-2 rounded-full bg-emerald-400" aria-hidden="true"></span><span data-i18n="status_online">Online</span></span>
+          <span class="inline-flex items-center gap-1.5"><span class="size-2 rounded-full bg-amber-400" aria-hidden="true"></span><span data-i18n="status_updating">Updating</span></span>
+          <span class="inline-flex items-center gap-1.5"><span class="size-2 rounded-full bg-rose-400" aria-hidden="true"></span><span data-i18n="status_offline">Offline</span></span>
+        </div>
+        {% if settings.discord_url != blank %}
+          <a href="{{ settings.discord_url }}" target="_blank" rel="noopener noreferrer" class="text-sky-300 hover:text-sky-200 font-medium transition-colors" data-i18n="status_discord_link">
+            Live updates on Discord →
+          </a>
+        {% endif %}
+      </div>
+    </div>
+  </section>
+{% endif %}
+
+{%- comment -%}
   === HOW IT WORKS ===
 {%- endcomment -%}
 {% if settings.show_how_it_works %}
