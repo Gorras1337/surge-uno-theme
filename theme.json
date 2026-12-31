@@ -3,8 +3,8 @@
   "description": "Dark obsidian gaming theme with electric blue neon lighting, frosted glass UI, instant search, and automated license delivery styling for surge.uno.",
   "author": "surge.uno",
   "tags": ["gaming", "dark", "neon", "blue", "software", "licenses"],
-  "version": "1.0.8",
-  "changelog": "Added toggleable neon blue ESP / bounding-box HUD frame with name label and vertical green health bar around the hero image.",
+  "version": "1.1.0",
+  "changelog": "Added live Product Status section synced with assets/status.json and a private GitHub Actions Discord webhook workflow.",
   "status": "published",
   "extends": "starter@1.5.7",
   "settings": [
@@ -139,6 +139,13 @@
       "label": "Product card status pill",
       "group": "Home page",
       "default": ""
+    },
+    {
+      "id": "show_status_section",
+      "type": "boolean",
+      "label": "Show live Status section",
+      "group": "Home page",
+      "default": true
     },
     {
       "id": "show_how_it_works",
