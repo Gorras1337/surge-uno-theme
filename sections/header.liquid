@@ -28,6 +28,12 @@
       <a href="/#products" data-i18n="nav_products" class="whitespace-nowrap px-3.5 py-2 rounded-xl text-sm font-medium text-slate-300 hover:text-white hover:bg-white/[0.07] transition-colors">
         Products
       </a>
+      {% if settings.show_status_section %}
+        <a href="/#status" class="whitespace-nowrap px-3.5 py-2 rounded-xl text-sm font-medium text-slate-300 hover:text-white hover:bg-white/[0.07] transition-colors inline-flex items-center gap-1.5">
+          <span class="size-1.5 rounded-full surge-dot-live" aria-hidden="true"></span>
+          <span data-i18n="nav_status">Status</span>
+        </a>
+      {% endif %}
       {% if settings.show_how_it_works %}
         <a href="/#how-it-works" data-i18n="nav_how" class="whitespace-nowrap px-3.5 py-2 rounded-xl text-sm font-medium text-slate-300 hover:text-white hover:bg-white/[0.07] transition-colors">
           How it works

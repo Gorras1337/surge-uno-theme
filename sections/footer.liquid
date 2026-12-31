@@ -58,6 +58,9 @@
           <p data-i18n="footer_store" class="text-[11px] font-semibold uppercase tracking-[0.14em] text-sky-300/80">Store</p>
           <a href="/" data-i18n="nav_home" class="text-sm text-slate-400 hover:text-white transition-colors w-fit">Home</a>
           <a href="/#products" data-i18n="footer_all_products" class="text-sm text-slate-400 hover:text-white transition-colors w-fit">All Products</a>
+          {% if settings.show_status_section %}
+            <a href="/#status" data-i18n="nav_status" class="text-sm text-slate-400 hover:text-white transition-colors w-fit">Status</a>
+          {% endif %}
           {% if settings.show_how_it_works %}
             <a href="/#how-it-works" data-i18n="nav_how" class="text-sm text-slate-400 hover:text-white transition-colors w-fit">How it works</a>
           {% endif %}
