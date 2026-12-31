@@ -15,6 +15,17 @@
       code: "EN",
       nav_home: "Home",
       nav_products: "Products",
+      nav_status: "Status",
+      status_eyebrow: "Live Monitoring",
+      status_heading: "Product Status",
+      status_all_online: "All Online",
+      status_online: "Online",
+      status_updating: "Updating",
+      status_offline: "Offline",
+      status_loading: "Loading live status...",
+      status_updated: "Updated",
+      status_error: "Could not load status.",
+      status_discord_link: "Live updates on Discord →",
       nav_how: "How it works",
       nav_faq: "FAQ",
       nav_orders: "My Orders",
@@ -84,6 +95,17 @@
       code: "ES",
       nav_home: "Inicio",
       nav_products: "Productos",
+      nav_status: "Estado",
+      status_eyebrow: "En vivo",
+      status_heading: "Estado de productos",
+      status_all_online: "Todo online",
+      status_online: "Online",
+      status_updating: "Actualizando",
+      status_offline: "Offline",
+      status_loading: "Cargando estado...",
+      status_updated: "Actualizado",
+      status_error: "No se pudo cargar el estado.",
+      status_discord_link: "Avisos en vivo en Discord →",
       nav_how: "Cómo funciona",
       nav_faq: "FAQ",
       nav_orders: "Mis pedidos",
@@ -153,6 +175,17 @@
       code: "RU",
       nav_home: "Главная",
       nav_products: "Товары",
+      nav_status: "Статус",
+      status_eyebrow: "Онлайн-мониторинг",
+      status_heading: "Статус товаров",
+      status_all_online: "Всё работает",
+      status_online: "Онлайн",
+      status_updating: "Обновляется",
+      status_offline: "Офлайн",
+      status_loading: "Загрузка статуса...",
+      status_updated: "Обновлено",
+      status_error: "Не удалось загрузить статус.",
+      status_discord_link: "Статус в Discord →",
       nav_how: "Как это работает",
       nav_faq: "FAQ",
       nav_orders: "Мои заказы",
@@ -222,6 +255,17 @@
       code: "FR",
       nav_home: "Accueil",
       nav_products: "Produits",
+      nav_status: "Statut",
+      status_eyebrow: "Suivi en direct",
+      status_heading: "Statut des produits",
+      status_all_online: "Tout en ligne",
+      status_online: "En ligne",
+      status_updating: "Mise à jour",
+      status_offline: "Hors ligne",
+      status_loading: "Chargement du statut...",
+      status_updated: "Mis à jour",
+      status_error: "Impossible de charger le statut.",
+      status_discord_link: "Mises à jour sur Discord →",
       nav_how: "Comment ça marche",
       nav_faq: "FAQ",
       nav_orders: "Mes commandes",
@@ -291,6 +335,17 @@
       code: "PT",
       nav_home: "Início",
       nav_products: "Produtos",
+      nav_status: "Status",
+      status_eyebrow: "Em tempo real",
+      status_heading: "Status dos produtos",
+      status_all_online: "Tudo online",
+      status_online: "Online",
+      status_updating: "Atualizando",
+      status_offline: "Offline",
+      status_loading: "Carregando status...",
+      status_updated: "Atualizado",
+      status_error: "Não foi possível carregar o status.",
+      status_discord_link: "Atualizações no Discord →",
       nav_how: "Como funciona",
       nav_faq: "FAQ",
       nav_orders: "Meus pedidos",
@@ -424,6 +479,10 @@
     document.querySelectorAll("[data-lang-option]").forEach(function (opt) {
       opt.setAttribute("aria-current", opt.getAttribute("data-lang-option") === lang ? "true" : "false");
     });
+
+    if (typeof window.__surgeRenderStatus === "function") {
+      window.__surgeRenderStatus();
+    }
   }
 
   // Language dropdown interactions
@@ -642,6 +701,121 @@
           setQty(currentQty + 1);
         });
       }
+    }
+  }
+
+  // Live Product Status section synced with assets/status.json
+  var statusSection = document.querySelector("[data-status-section]");
+  if (statusSection) {
+    var statusUrl = statusSection.getAttribute("data-status-url");
+    var statusList = statusSection.querySelector("[data-status-list]");
+    var statusSummary = statusSection.querySelector("[data-status-summary]");
+    var statusSummaryDot = statusSection.querySelector("[data-status-summary-dot]");
+    var statusSummaryText = statusSection.querySelector("[data-status-summary-text]");
+    var statusUpdated = statusSection.querySelector("[data-status-updated]");
+    var cachedStatusData = null;
+
+    var escapeHtml = function (str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    };
+
+    var renderStatus = function () {
+      if (!cachedStatusData || !statusList) return;
+      var dict = I18N[currentLang] || I18N.en;
+      var products = Array.isArray(cachedStatusData.products) ? cachedStatusData.products : [];
+      var updatingCount = 0;
+      var offlineCount = 0;
+
+      var html = products.map(function (p) {
+        var st = String(p.status || "online").toLowerCase();
+        var pillClass = "surge-pill-online";
+        var dotClass = "surge-dot-live";
+        var label = dict.status_online || "Online";
+
+        if (st === "offline") {
+          offlineCount++;
+          pillClass = "surge-pill-offline";
+          dotClass = "surge-dot-offline";
+          label = dict.status_offline || "Offline";
+        } else if (st === "updating") {
+          updatingCount++;
+          pillClass = "surge-pill-updating";
+          dotClass = "surge-dot-updating";
+          label = dict.status_updating || "Updating";
+        }
+
+        var href = p.slug ? "/products/" + encodeURIComponent(p.slug) : "/#products";
+        var noteHtml = p.note
+          ? '<p class="text-xs text-slate-400 truncate mt-0.5">' + escapeHtml(p.note) + "</p>"
+          : "";
+
+        return (
+          '<a href="' + href + '" class="surge-status-row flex items-center justify-between gap-4 rounded-2xl px-5 py-4">' +
+            '<div class="min-w-0">' +
+              '<p class="text-sm font-bold text-white truncate">' + escapeHtml(p.name) + "</p>" +
+              noteHtml +
+            "</div>" +
+            '<span class="' + pillClass + ' inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[10px] font-bold uppercase tracking-[0.08em] shrink-0">' +
+              '<span class="size-1.5 rounded-full ' + dotClass + '" aria-hidden="true"></span>' +
+              escapeHtml(label) +
+            "</span>" +
+          "</a>"
+        );
+      }).join("");
+
+      statusList.innerHTML = html;
+
+      if (statusSummary && statusSummaryDot && statusSummaryText) {
+        statusSummary.className = "inline-flex items-center gap-2 rounded-full px-3.5 py-1.5 text-xs font-bold uppercase tracking-[0.06em]";
+        if (offlineCount > 0) {
+          statusSummary.classList.add("surge-pill-offline");
+          statusSummaryDot.className = "size-2 rounded-full surge-dot-offline";
+          statusSummaryText.textContent = offlineCount + " " + (dict.status_offline || "Offline");
+        } else if (updatingCount > 0) {
+          statusSummary.classList.add("surge-pill-updating");
+          statusSummaryDot.className = "size-2 rounded-full surge-dot-updating";
+          statusSummaryText.textContent = updatingCount + " " + (dict.status_updating || "Updating");
+        } else {
+          statusSummary.classList.add("surge-pill-online");
+          statusSummaryDot.className = "size-2 rounded-full surge-dot-live";
+          statusSummaryText.textContent = dict.status_all_online || "All Online";
+        }
+      }
+
+      if (statusUpdated && cachedStatusData.updated_at) {
+        var d = new Date(cachedStatusData.updated_at);
+        if (!isNaN(d.getTime())) {
+          statusUpdated.textContent = (dict.status_updated || "Updated") + ": " + d.toLocaleDateString();
+        }
+      }
+    };
+
+    window.__surgeRenderStatus = renderStatus;
+
+    if (statusUrl) {
+      fetch(statusUrl + (statusUrl.indexOf("?") === -1 ? "?" : "&") + "t=" + Date.now(), { cache: "no-store" })
+        .then(function (r) {
+          if (!r.ok) throw new Error("HTTP " + r.status);
+          return r.json();
+        })
+        .then(function (json) {
+          cachedStatusData = json;
+          renderStatus();
+        })
+        .catch(function () {
+          var dict = I18N[currentLang] || I18N.en;
+          if (statusList) {
+            statusList.innerHTML =
+              '<div class="surge-status-row flex items-center justify-between gap-4 rounded-2xl px-5 py-4 text-sm text-slate-400">' +
+                escapeHtml(dict.status_error || "Could not load status.") +
+              "</div>";
+          }
+        });
     }
   }
 })();
