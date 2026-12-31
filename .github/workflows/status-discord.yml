@@ -1,0 +1,28 @@
+name: Sync status to Discord
+
+# Automatically posts or edits your Discord #status embed whenever assets/status.json
+# changes on main (or when launched manually with Run workflow).
+# Required Secret (Settings -> Secrets and variables -> Actions -> Secrets):
+#   DISCORD_STATUS_WEBHOOK
+# Optional Variable (Settings -> Secrets and variables -> Actions -> Variables):
+#   DISCORD_STATUS_MESSAGE_ID  (edits the same message instead of sending a new one)
+on:
+  push:
+    branches: [main]
+    paths:
+      - "assets/status.json"
+  workflow_dispatch:
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Sync status embed to Discord
+        env:
+          DISCORD_STATUS_WEBHOOK: ${{ secrets.DISCORD_STATUS_WEBHOOK }}
+          DISCORD_STATUS_MESSAGE_ID: ${{ vars.DISCORD_STATUS_MESSAGE_ID }}
+        run: node scripts/sync-discord-status.mjs
